@@ -149,10 +149,12 @@ export function LiveMission({
         // Keep the local draft available while the shared draft is temporarily unreachable.
       } finally { inFlight = false; }
     };
-    const timer = window.setInterval(() => void refresh(), 2000);
+    const events = new EventSource(`/api/v1/submissions/${encodeURIComponent(submission.id)}/events`);
+    events.addEventListener("draft", () => void refresh());
+    events.onerror = () => { events.close(); };
     const onFocus = () => void refresh();
     window.addEventListener("focus", onFocus);
-    return () => { active = false; window.clearInterval(timer); window.removeEventListener("focus", onFocus); };
+    return () => { active = false; events.close(); window.removeEventListener("focus", onFocus); };
   }, [role, submission?.id, submission?.groupId, submission?.revision, submission?.validations, dirty, mission]);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
