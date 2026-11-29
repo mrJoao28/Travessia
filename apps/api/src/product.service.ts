@@ -416,7 +416,10 @@ export class ProductService {
             if (!addsOnly || data.name !== group.name || data.leaderId !== group.leaderId) return fail(403, 'GROUP_LEADER_ADD_ONLY', 'O líder pode adicionar integrantes. Para remover alguém ou mudar a equipe, peça autorização ao professor.');
           }
           const submissionCount = await tx.submission.count({ where: { groupId: group.id } });
-          if (submissionCount && membershipChanged) {\n            const addsOnly = oldStudentIds.every(studentId => newStudentIds.includes(studentId)) && newStudentIds.length > oldStudentIds.length;\n            if (!addsOnly) return fail(409, 'GROUP_HAS_SUBMISSIONS', studentLeader ? 'Esta equipe já tem entregas. Peça autorização ao professor para alterar os integrantes.' : 'Esta equipe já tem entregas. Para remover integrantes sem quebrar o histórico, remova a equipe e crie outra com os novos integrantes.');\n          }
+          if (submissionCount && membershipChanged) {
+            const addsOnly = oldStudentIds.every(studentId => newStudentIds.includes(studentId)) && newStudentIds.length > oldStudentIds.length;
+            if (!addsOnly) return fail(409, 'GROUP_HAS_SUBMISSIONS', studentLeader ? 'Esta equipe já tem entregas. Peça autorização ao professor para alterar os integrantes.' : 'Esta equipe já tem entregas. Para remover integrantes sem quebrar o histórico, remova a equipe e crie outra com os novos integrantes.');
+          }
           const students = await tx.membership.count({ where: { classroomId: row.classroomId, role: 'student', active: true, userId: { in: data.studentIds } } });
           if (students !== data.studentIds.length) return fail(400, 'INVALID_RECIPIENTS', 'Escolha alunos ativos desta turma.');
           const occupied = await tx.missionGroupMember.count({ where: { userId: { in: data.studentIds }, group: { missionId: id, archivedAt: null, id: { not: group.id } } } });
