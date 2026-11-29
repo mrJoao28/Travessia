@@ -160,7 +160,7 @@ test("demonstração com API, PostgreSQL e Better Auth reais, sem respostas simu
     .first()
     .click();
   await page
-    .getByRole("textbox", { name: "Orientação para o próximo passo" })
+    .getByRole("textbox", { name: "Correção comentada" })
     .first()
     .fill(
       "A proposta está clara. Acrescente um exemplo de como verificar a alternativa textual.",
@@ -474,7 +474,7 @@ test("demonstração com API, PostgreSQL e Better Auth reais, sem respostas simu
   await delivery.getByRole('button', { name: 'Baixar arquivo de texto da atividade', exact: true }).click();
   expect((await fileDownload).suggestedFilename()).toBe('atividade.txt');
   const feedback = 'Sua comparação está clara. No próximo passo, justifique como o custo e a clareza orientaram a escolha.';
-  await delivery.getByLabel('Orientação para o próximo passo', { exact: true }).fill(feedback);
+  await delivery.getByLabel('Correção comentada', { exact: true }).fill(feedback);
   for (const score of await delivery.getByLabel('Nota da etapa', { exact: true }).all()) if (await score.isVisible()) await score.fill('1');
   await delivery.getByLabel('Conferi as notas e confirmo a avaliação final.', { exact: true }).check();
   await delivery.getByRole('button', { name: 'Publicar feedback', exact: true }).click();
