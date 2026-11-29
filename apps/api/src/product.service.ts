@@ -14,6 +14,7 @@ import { verifySupportAudio } from './support-audio.js';
 import { StrategyService } from './strategies.js';
 import { copyMaterialFiles } from './material-files.js';
 import { MATERIAL_DRAFT_RETENTION_MS, publishedMaterialExpiry } from './material-limits.js';
+import { publishDraft } from './draft-events.js';
 
 const versionInclude = { steps: { orderBy: { position: 'asc' as const } }, materials: true };
 const missionInclude = { draftVersion: { include: versionInclude }, publishedVersion: { include: versionInclude } };
@@ -589,7 +590,9 @@ export class ProductService {
             await tx.submission.create({ data: { ...data, versionId: version.id, userId, groupId: group?.id ?? null,
               attempt: ((await tx.submission.aggregate({ where: { versionId: version.id, userId }, _max: { attempt: true } }))._max.attempt ?? 0) + 1,
               revision: (old?.revision ?? 0) + 1 } });
-          return submissionView(await tx.submission.findUniqueOrThrow({ where: { id: saved.id }, include: submissionInclude }));
+          const view = submissionView(await tx.submission.findUniqueOrThrow({ where: { id: saved.id }, include: submissionInclude }));
+          publishDraft(saved.id, { revision: saved.revision, updatedAt: saved.updatedAt.toISOString() });
+          return view;
         }
         if (op === 'submissions') {
           const rows = await tx.submission.findMany({ ...pageArgs(paging), where: { ...after(paging), version: { missionId: id },
