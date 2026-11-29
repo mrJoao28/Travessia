@@ -374,7 +374,7 @@ test("rascunho de correção com IA exige autorização e validação docente an
   await expect(generate).toBeDisabled();
   await page.getByRole("checkbox", { name: /Revisei a resposta e autorizo enviar seu texto ao Gemini/ }).check();
   await generate.click();
-  await expect(page.getByLabel("Orientação para o próximo passo")).toHaveValue("Explique como o segundo critério influencia sua escolha.");
+  await expect(page.getByLabel("Correção comentada")).toHaveValue("Explique como o segundo critério influencia sua escolha.");
   await expect(page.getByLabel("Nota da etapa")).toHaveValue("8");
   expect(generatedBody).toMatchObject({ approvedForProvider: true });
   expect(publishedBody).toBeUndefined();
