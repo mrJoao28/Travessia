@@ -75,14 +75,14 @@ export function GroupManager({ missionId }: { missionId: string }) {
     {groups.map(group => <div key={group.id} className="example">
       <h4>{group.name}</h4><p>Líder: {students.find(student => student.id === group.leaderId)?.name ?? "não definido"}</p>
       <span>{sortStudentsByName(group.studentIds.map(id => students.find(student => student.id === id)).filter((student): student is Student => !!student)).map(student => student.name).join(", ")}{group.studentIds.some(id => !students.some(student => student.id === id)) ? ", Aluno sem vínculo ativo" : ""}</span>
-      {group.hasSubmissions && <p className="small">Esta equipe já tem entregas. Você pode corrigir o nome e o líder. Para trocar integrantes, remova a equipe e crie outra; o histórico continuará vinculado aos integrantes originais.</p>}
+      {group.hasSubmissions && <p className="small">Esta equipe já tem entregas. Você pode corrigir o nome, o líder e adicionar integrantes. Para remover integrantes, remova a equipe e crie outra; o histórico continuará vinculado aos integrantes originais.</p>}
       <button type="button" className="text-button" disabled={pending} onClick={() => { setEditing(group.id); setName(group.name); setSelected(group.studentIds); setLeaderId(group.leaderId ?? ""); }}>Editar equipe</button>{" "}
       <button type="button" className="text-button" disabled={pending} onClick={() => void remove(group.id)}>Remover equipe</button>
     </div>)}
     <label htmlFor="group-name">{editing ? "Editando equipe" : "Nome da equipe"}
       <input id="group-name" maxLength={150} value={name} onChange={event => setName(event.target.value)} placeholder="Ex.: Equipe 1" />
     </label>
-    <fieldset className="teacher-choice-list" disabled={pending || !!groups.find(group => group.id === editing)?.hasSubmissions}><legend>Integrantes disponíveis</legend>
+    <fieldset className="teacher-choice-list" disabled={pending}><legend>Integrantes disponíveis</legend>
       {students.filter(student => editing || !assigned.has(student.id)).map(student => <label key={student.id} className="check">
         <input type="checkbox" checked={selected.includes(student.id)} disabled={pending} onChange={event => setSelected(all => event.target.checked ? [...all, student.id] : all.filter(id => id !== student.id))} />{student.name}
       </label>)}
