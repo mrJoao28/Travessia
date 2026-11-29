@@ -667,10 +667,10 @@ function SubmissionList({
                 <blockquote key={feedback.id}>
                   <p>{feedback.content}</p>
                   {feedback.scores && <div>
-                    <p><strong>Nota final: {feedback.totalPoints} de {submission.gradingSteps.reduce((sum, step) => sum + (step.maxPoints ?? 0), 0)} pontos</strong></p>
+                    <p><strong>Nota da atividade: {feedback.totalPoints} de {submission.gradingSteps.reduce((sum, step) => sum + (step.maxPoints ?? 0), 0)} pontos</strong></p>
                     <ul>{feedback.scores.map(score => {
                       const step = submission.gradingSteps.find(item => item.id === score.stepId);
-                      return <li key={score.stepId}>{step?.title ?? "Etapa"}: {score.points} de {step?.maxPoints ?? 0} pontos{score.comment ? ` · ${score.comment}` : ""}</li>;
+                      return <li key={score.stepId}>Nota do aluno · {step?.title ?? "Atividade"}: {score.points} de {step?.maxPoints ?? 0} pontos{score.comment ? ` · ${score.comment}` : ""}</li>;
                     })}</ul>
                   </div>}
                   <footer>
@@ -838,7 +838,7 @@ function TeacherFeedback({ missionId, submission, steps, interactionSteps }: { m
           </label>
         </fieldset>)}
         {!requestRevision && gradedSteps.length > 0 && <>
-          <p><strong>Total: {totalPoints} de {gradedSteps.reduce((sum, step) => sum + (step.maxPoints ?? 0), 0)} pontos</strong></p>
+          <p><strong>Nota da atividade: {totalPoints} de {gradedSteps.reduce((sum, step) => sum + (step.maxPoints ?? 0), 0)} pontos</strong></p>
           <label className="check"><input type="checkbox" required checked={confirmedScores} disabled={pending}
             onChange={e => setConfirmedScores(e.target.checked)} /> Conferi as notas e confirmo a avaliação final.</label>
         </>}
