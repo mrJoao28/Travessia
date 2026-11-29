@@ -71,9 +71,10 @@ export async function createApplication(db: PrismaClient, config: Config, provid
   });
   express.get('/v1/submissions/:id/events', async (req: Request, res: Response) => {
     try {
+      const submissionId = typeof req.params.id === 'string' ? req.params.id : req.params.id?.[0] ?? '';
       const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
       if (!session) return fail(401, 'UNAUTHENTICATED', 'Entre novamente para continuar.');
-      await service.execute('submission', session.user.id, { id: req.params.id }, {}, {});
+      await service.execute('submission', session.user.id, { id: submissionId }, {}, {});
       res.status(200).set({
         'Content-Type': 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-cache, no-store',
@@ -81,7 +82,7 @@ export async function createApplication(db: PrismaClient, config: Config, provid
         'X-Accel-Buffering': 'no',
       });
       res.flushHeaders?.();
-      const unsubscribe = subscribeDraft(req.params.id, res);
+      const unsubscribe = subscribeDraft(submissionId, res);
       const heartbeat = setInterval(() => { try { res.write(': heartbeat\\n\\n'); } catch {} }, 30000);
       req.on('close', () => { clearInterval(heartbeat); unsubscribe(); });
     } catch (error) { respondError(error, req, res); }
