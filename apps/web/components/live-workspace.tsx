@@ -815,7 +815,7 @@ function TeacherFeedback({ missionId, submission, steps, interactionSteps }: { m
           <OperationStatus message={aiMessage} />
         </details>
         <label htmlFor={`feedback-${submission.id}`}>
-          Orientação para o próximo passo
+          Correção comentada
           <textarea
             disabled={pending}
             id={`feedback-${submission.id}`}
@@ -827,7 +827,7 @@ function TeacherFeedback({ missionId, submission, steps, interactionSteps }: { m
         </label>
         {!requestRevision && gradedSteps.map(step => <fieldset className="editor-step" key={step.id}>
           <legend>{step.title} · até {step.maxPoints} pontos</legend>
-          <label>Nota da etapa
+          <label>Nota do aluno
             <input type="number" min="1" max={step.maxPoints ?? 0} step="1" required disabled={pending}
               value={scores[step.id]?.points ?? ""}
               onChange={e => { setConfirmedScores(false); setScores(all => ({ ...all, [step.id]: { points: e.target.value, comment: all[step.id]?.comment ?? "" } })); }} />
