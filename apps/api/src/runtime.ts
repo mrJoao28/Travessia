@@ -19,6 +19,7 @@ import { fail, missing } from './errors.js';
 import { ProductService } from './product.service.js';
 import { budget, digest } from './rate-limit.js';
 import type { DraftProvider } from './ai.js';
+import { subscribeDraft } from './draft-events.js';
 
 function requestBodyLimit({ path, method }: Request) {
   if (method === 'POST' && /^\/v1\/(?:missions|activities)\/[^/]+\/material-sources\/?$/.test(path)) return PDF_UPLOAD_BODY_BYTES;
@@ -66,6 +67,23 @@ export async function createApplication(db: PrismaClient, config: Config, provid
         await budget(db, `${scope}-global`, scope === 'signup' ? 30 : 200, 60);
       }
       await toNodeHandler(auth)(req, res);
+    } catch (error) { respondError(error, req, res); }
+  });
+  express.get('/v1/submissions/:id/events', async (req: Request, res: Response) => {
+    try {
+      const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+      if (!session) return fail(401, 'UNAUTHENTICATED', 'Entre novamente para continuar.');
+      await service.execute('submission', session.user.id, { id: req.params.id }, {}, {});
+      res.status(200).set({
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-store',
+        Connection: 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+      res.flushHeaders?.();
+      const unsubscribe = subscribeDraft(req.params.id, res);
+      const heartbeat = setInterval(() => { try { res.write(': heartbeat\\n\\n'); } catch {} }, 30000);
+      req.on('close', () => { clearInterval(heartbeat); unsubscribe(); });
     } catch (error) { respondError(error, req, res); }
   });
   app.use((req: Request, res: Response, next: NextFunction) => {
