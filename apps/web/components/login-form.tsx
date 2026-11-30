@@ -98,6 +98,7 @@ export function LoginForm() {
             required
           />
         </label>
+        <p className="login-recovery-link"><Link className="text-link" href="/recuperar-senha">Esqueci minha senha</Link></p>
         <button className="button" disabled={!ready || pending}>
           {pending ? "Entrando…" : "Entrar"}
         </button>

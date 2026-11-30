@@ -1,6 +1,13 @@
 import { PDF_EDIT_BODY_BYTES, PDF_UPLOAD_BODY_BYTES } from "./material-limits.ts";
 const safeMethods = new Set(["GET", "HEAD"]);
-const authPaths = new Set(["sign-in/email", "sign-up/email", "sign-out", "get-session"]);
+const authPaths = new Set([
+  "sign-in/email",
+  "sign-up/email",
+  "request-password-reset",
+  "reset-password",
+  "sign-out",
+  "get-session",
+]);
 type ProxySettings = {
   internalUrl?: string;
   publicOrigin?: string;
@@ -28,7 +35,9 @@ export async function proxyBackend(
   const maxBodyBytes = group === "v1" && /^(?:missions|activities)\/[^/]+\/material-sources$/.test(path.join("/")) && request.method === "POST" ? PDF_UPLOAD_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/material-adaptations\/[^/]+$/.test(path.join("/")) && request.method === "PATCH" ? PDF_EDIT_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/(?:strategy-plans(?:\/[^/]+)?|submissions)$/.test(path.join("/")) && ["POST", "PATCH"].includes(request.method) ? 2 * 1024 * 1024 : 64 * 1024;
   if (!path.length || path.some((segment) => !/^[a-zA-Z0-9_-]+$/.test(segment)))
     return failure(400, "INVALID_PATH", "Caminho inválido.");
-  if (group === "auth" && !authPaths.has(path.join("/")))
+  const passwordResetCallback = group === "auth" &&
+    path.length === 2 && path[0] === "reset-password" && /^[A-Za-z0-9_-]{12,128}$/.test(path[1]);
+  if (group === "auth" && !authPaths.has(path.join("/")) && !passwordResetCallback)
     return failure(404, "NOT_FOUND", "Recurso indisponível.");
   if (!settings.internalUrl)
     return failure(

@@ -43,11 +43,27 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
   const aiEnabled = env.AI_ENABLED === 'true';
   if (aiEnabled && (!env.GEMINI_API_KEY || !env.GEMINI_MODEL)) throw new ConfigurationError(['GEMINI_API_KEY', 'GEMINI_MODEL'], 'Gemini não configurado.');
   if (aiEnabled && !demo && env.GEMINI_PUBLIC_USE_APPROVED !== 'true') throw new ConfigurationError(['GEMINI_PUBLIC_USE_APPROVED'], 'Validar termos e público antes de ativar IA.');
+  const smtpHost = env.SMTP_HOST?.trim() ?? '';
+  const smtpUser = env.SMTP_USER?.trim() ?? '';
+  const smtpPassword = env.SMTP_PASSWORD ?? '';
+  const smtpFrom = env.SMTP_FROM?.trim() ?? '';
+  const smtpValuesPresent = [smtpHost, smtpUser, smtpPassword, smtpFrom].some(Boolean);
+  if (smtpValuesPresent && (!smtpHost || !smtpFrom || Boolean(smtpUser) !== Boolean(smtpPassword))) {
+    throw new ConfigurationError(['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_FROM'], 'Configure host e remetente; usuário e senha devem ser informados juntos.');
+  }
+  const smtpPort = value(z.coerce.number().int().min(1).max(65535), { SMTP_PORT: env.SMTP_PORT ?? '587' }, 'SMTP_PORT');
+  if (env.SMTP_SECURE !== undefined && !['true', 'false'].includes(env.SMTP_SECURE)) {
+    throw new ConfigurationError(['SMTP_SECURE'], 'Use true ou false.');
+  }
+  const smtp = smtpHost && smtpFrom ? { host: smtpHost, port: smtpPort,
+    secure: env.SMTP_SECURE === 'true', user: smtpUser || undefined,
+    password: smtpPassword || undefined, from: smtpFrom } : undefined;
   const portName = env.PORT === undefined ? 'API_PORT' : 'PORT';
   const port = value(z.coerce.number().int().min(0).max(65535), { [portName]: env[portName] ?? '3001' }, portName);
   return { origin, baseURL, secret, demo, aiEnabled, model: env.GEMINI_MODEL ?? 'disabled',
     geminiKey: env.GEMINI_API_KEY, production: env.NODE_ENV === 'production',
     secureCookies: new URL(origin).protocol === 'https:',
+    smtp,
     storageURL: env.SUPABASE_URL, storageKey: env.SUPABASE_STORAGE_SECRET,
     port };
 }
