@@ -55,7 +55,7 @@ try {
     if (service !== 'frontend') check(Object.values(c.NetworkSettings.Ports ?? {}).every(v => !v?.length), `Porta de ${service} publicada indevidamente.`);
     if (service === 'db') check(c.Mounts.some(m => m.Type === 'volume' && m.Destination === '/var/lib/postgresql/data'), 'Banco sem volume persistente.');
     if (service === 'frontend') {
-      check(c.Config.Env.every(v => !/^(DATABASE_URL|DIRECT_URL|POSTGRES_PASSWORD|BETTER_AUTH_SECRET|GEMINI_API_KEY|DEMO_USER_PASSWORD)=/.test(v)), 'Segredo de backend presente no frontend.');
+      check(c.Config.Env.every(v => !/^(DATABASE_URL|DIRECT_URL|POSTGRES_PASSWORD|BETTER_AUTH_SECRET|TOGETHER_API_KEY|DEMO_USER_PASSWORD)=/.test(v)), 'Segredo de backend presente no frontend.');
     }
     if (service !== 'db') check(c.Config.User === 'node', `Container ${service} precisa executar sem root.`);
   }

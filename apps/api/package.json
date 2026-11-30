@@ -13,7 +13,6 @@
     "test:http": "tsx --test tests/http.test.ts"
   },
   "dependencies": {
-    "@google/genai": "2.31.0",
     "@nestjs/common": "^11.1.0",
     "@nestjs/core": "^11.1.0",
     "@nestjs/platform-express": "^11.1.0",
@@ -26,6 +25,7 @@
     "prisma": "6.19.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
+    "together-ai": "^1.2.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
