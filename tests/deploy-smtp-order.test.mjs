@@ -15,4 +15,5 @@ test('checkout do SHA de produção acontece antes de sincronizar o SMTP e publi
   assert.ok(workflow.includes('cp -p scripts/sync-prod-smtp.sh'));
   assert.ok(workflow.includes('git reset HEAD -- scripts/sync-prod-smtp.sh; git checkout -- scripts/sync-prod-smtp.sh'));
   assert.ok(workflow.includes('preservada em backup fora do repositório'));
+  assert.ok(workflow.includes('sync-prod-smtp.sh-$DEPLOY_SHA-'), 'o SHA precisa ser expandido no runner antes do comando SSH');
 });
