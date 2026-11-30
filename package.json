@@ -20,7 +20,7 @@
     "contracts:generate": "tsx apps/api/scripts/generate-contracts.ts && openapi-typescript packages/contracts/openapi.json -o packages/contracts/src/api.d.ts",
     "build": "npm run build --workspace @travessia/api && npm run build --workspace @travessia/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "node --test tests/*.test.ts apps/web/tests/*.test.mjs",
+    "test": "node --test tests/*.test.ts tests/*.test.mjs apps/web/tests/*.test.mjs",
     "check:foundation": "node scripts/check-foundation.mjs",
     "check": "npm run check:foundation && npm run typecheck && npm test",
     "docker:setup": "node scripts/docker-setup.mjs",

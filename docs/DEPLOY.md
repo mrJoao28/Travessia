@@ -30,7 +30,7 @@ O domínio público é `https://travessia.maisacessoconecta.com.br`. O DNS/proxy
 
 As regras de zona, DNS, proxy, TLS e cache da Cloudflare são geridas fora deste repositório. Não altere cache para rotas autenticadas ou respostas privadas; as rotas dinâmicas da aplicação não devem ser armazenadas como conteúdo público. O teste final em `scripts/check-production.mjs` valida a URL pública pelo HTTPS após publicar.
 
-Para habilitar recuperação de senha em produção, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` e `SMTP_FROM` no `.env.docker` privado do servidor. O remetente precisa estar autorizado pelo provedor; o usuário e a senha SMTP nunca vão para o GitHub Actions ou frontend. Sem SMTP, o formulário informa que o envio está indisponível; a demonstração local não envia mensagens.
+Para habilitar recuperação de senha em produção, cadastre os seis secrets `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` e `SMTP_FROM` nas configurações de Actions deste repositório. O deploy envia esses valores por SSH criptografado e os grava no `.env.docker` privado do servidor, que é preservado entre versões. Configure todos os seis ou nenhum: uma configuração parcial interrompe o deploy antes da publicação. O remetente precisa estar autorizado pelo provedor. Os segredos nunca são registrados em log, colocados no Git ou enviados ao frontend. Sem SMTP, o formulário informa que o envio está indisponível; a demonstração local não envia mensagens.
 
 O workflow só passa a existir quando estes arquivos estão na branch `prod`. Secrets necessários: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`. `DEPLOY_PATH` é opcional e o padrão é `/home/cloud/Travessia`.
 
