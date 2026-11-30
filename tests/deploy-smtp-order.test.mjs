@@ -11,4 +11,8 @@ test('checkout do SHA de produção acontece antes de sincronizar o SMTP e publi
   assert.notEqual(syncAndDeploy, -1);
   assert.ok(checkout < syncAndDeploy, 'o servidor precisa trocar para o SHA novo antes de chamar o script SMTP');
   assert.ok(workflow.includes('"$checkout; bash scripts/sync-prod-smtp.sh; bash scripts/deploy-prod.sh"'));
+  assert.ok(workflow.includes('git diff --quiet HEAD -- scripts/sync-prod-smtp.sh'));
+  assert.ok(workflow.includes('cp -p scripts/sync-prod-smtp.sh'));
+  assert.ok(workflow.includes('git reset HEAD -- scripts/sync-prod-smtp.sh; git checkout -- scripts/sync-prod-smtp.sh'));
+  assert.ok(workflow.includes('preservada em backup fora do repositório'));
 });
