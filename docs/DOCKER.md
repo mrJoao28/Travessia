@@ -60,12 +60,16 @@ node scripts/docker-smoke.mjs --verify-persistence
 | `POSTGRES_USER` / `POSTGRES_DB` / `POSTGRES_PASSWORD` | Banco dedicado no container |
 | `DATABASE_URL` | URL Prisma interna, com `db:5432` e `schema=travessia`; DIRECT_URL recebe o mesmo valor |
 | `BETTER_AUTH_SECRET` | Segredo aleatório com pelo menos 32 caracteres |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` | Servidor de e-mail transacional e conexão TLS; SMTP é opcional |
+| `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Credenciais e endereço remetente; usuário e senha são configurados juntos |
 | `DEMO_MODE` / `DEMO_ONLY` | Ambos true somente para demonstração isolada |
 | `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` | Usados apenas pelo comando de seed; não permanecem no ambiente da API normal |
 | `AI_ENABLED` / `GEMINI_API_KEY` / `GEMINI_MODEL` | Gemini opcional somente na API |
 | `SUPABASE_URL` / `SUPABASE_STORAGE_SECRET` | Opcionais para download de objetos já verificados; uploads novos continuam desativados |
 
 Ao trocar usuário, banco ou senha do PostgreSQL, atualizar também DATABASE_URL (usuário/senha codificados como componentes de URL). O script inicial gera valores compatíveis. Alterar a senha no arquivo não altera automaticamente uma senha já gravada no volume PostgreSQL; a rotação do banco existente é uma operação separada.
+
+A recuperação por e-mail é desativada na demonstração isolada (`DEMO_MODE=true`) e quando SMTP não está configurado. Para testar envio real, use um ambiente isolado, um endereço remetente autorizado pelo provedor e credenciais privadas; não use contas reais de estudantes na demonstração.
 
 Para trocar a porta local, editar `WEB_PORT` e a porta de `APP_PUBLIC_ORIGIN` juntos; executar `docker:up` novamente. A API recebe a origem pública através de BETTER_AUTH_URL/TRUSTED_WEB_ORIGIN, e o frontend através de WEB_PUBLIC_ORIGIN. Não colocar `api:3001` na URL pública de autenticação.
 

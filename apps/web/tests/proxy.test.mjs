@@ -30,9 +30,9 @@ test("proxy denies missing config, unknown auth routes, cross-site writes and un
   assert.equal(
     (
       await proxyBackend(
-        request("/api/auth/reset-password", {}),
+        request("/api/auth/unlisted-action", {}),
         "auth",
-        ["reset-password"],
+        ["unlisted-action"],
         settings,
       )
     ).status,
@@ -80,6 +80,47 @@ test("proxy denies missing config, unknown auth routes, cross-site writes and un
     (await proxyBackend(request("/api/v1/me"), "v1", [".."], settings)).status,
     400,
   );
+});
+test("proxy autoriza solicitação e redefinição de senha, inclusive callback com token de formato estrito", async (t) => {
+  const destinations = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    destinations.push(url.href);
+    return Response.json({ status: true });
+  });
+  const requestResponse = await proxyBackend(
+    request("/api/auth/request-password-reset", { email: "student@example.invalid", redirectTo: "https://web.example.invalid/redefinir-senha" }),
+    "auth",
+    ["request-password-reset"],
+    settings,
+  );
+  const token = "a".repeat(24);
+  const callbackResponse = await proxyBackend(
+    request(`/api/auth/reset-password/${token}`),
+    "auth",
+    ["reset-password", token],
+    settings,
+  );
+  const resetResponse = await proxyBackend(
+    request("/api/auth/reset-password", { token, newPassword: "a-fictional-new-password" }),
+    "auth",
+    ["reset-password"],
+    settings,
+  );
+  const malformedCallback = await proxyBackend(
+    request("/api/auth/reset-password/short"),
+    "auth",
+    ["reset-password", "short"],
+    settings,
+  );
+  assert.equal(requestResponse.status, 200);
+  assert.equal(callbackResponse.status, 200);
+  assert.equal(resetResponse.status, 200);
+  assert.equal(malformedCallback.status, 404);
+  assert.deepEqual(destinations, [
+    "https://api.example.invalid/api/auth/request-password-reset",
+    `https://api.example.invalid/api/auth/reset-password/${token}`,
+    "https://api.example.invalid/api/auth/reset-password",
+  ]);
 });
 test("proxy preserves cookies, origin, JSON, method, conflict status and separate Set-Cookie", async (t) => {
   t.mock.method(globalThis, "fetch", async (url, init) => {

@@ -24,6 +24,8 @@ Armazenar apenas identidade mínima, vínculos, conteúdo didático, entregas e 
 
 Autenticar com Better Auth e sessões persistidas no PostgreSQL conforme DEPLOY.md; aplicar autorização no NestJS. Cookies exigem estratégia CSRF, SameSite e origem; CORS não é autenticação. Prisma usa conexão de servidor: RLS não é uma proteção automática para credenciais privilegiadas. Schema de negócio sem acesso público direto; nunca expor service_role. Revogação de vínculo precisa impedir novas leituras e acesso ao job. URLs assinadas já emitidas persistem até expirar: usar validade curta e projetar revogação quando exigida.
 
+Redefinição de senha usa token Better Auth válido por uma hora, resposta genérica para evitar enumeração de contas, cota persistente por e-mail usando HMAC com o segredo do servidor e limites globais. A senha usa o hash da biblioteca, e todas as sessões ativas são revogadas depois da troca. SMTP existe somente no ambiente da API; falhas de entrega não registram destinatário, token, link ou credenciais. A demonstração não envia e-mails.
+
 Segredos só no servidor, fora do Git e do bundle web. Produção usa HTTPS; separar ambientes; limitar corpo de requisição e consultas; validar entrada e saída; sanitizar conteúdo rico sem confiar em HTML retornado pelo modelo. Implementar CSP apropriada à implantação antes de usuários reais, sem quebrar a aplicação com política copiada. Limitar login, convites, uploads e gerações. Evitar tokens de sessão em localStorage.
 
 ## Gemini

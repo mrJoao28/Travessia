@@ -10,9 +10,15 @@ Após confirmar a sessão, `/boas-vindas?espaco=aluno` apresenta o convite do pr
 
 A escolha é orientação de navegação, não um papel global. O cadastro não envia role, turma ou ownerId. A API cria o vínculo docente somente na turma que a própria pessoa cria; convite válido cria vínculo aluno somente na turma correspondente. O menu da conta permite mudar de espaço mesmo sem vínculos, para que novos professores possam iniciar. Login posterior escolhe o espaço pelos vínculos reais: aluno quando possui vínculo aluno, professor quando só possui vínculo docente, primeiros passos quando não possui nenhum. Não há integração de contas com o Mais Acesso.
 
+## Recuperar senha
+
+Na tela `/login`, **Esqueci minha senha** abre `/recuperar-senha`. A pessoa informa o e-mail de acesso e recebe uma mensagem com um link válido por uma hora para abrir `/redefinir-senha` e escolher uma senha de 8 a 128 caracteres. O retorno de solicitação é genérico para não confirmar se o endereço está cadastrado. Links inválidos ou expirados permitem pedir uma nova mensagem. Ao trocar a senha, Better Auth revoga as sessões ativas.
+
+O envio usa SMTP configurado apenas no backend: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` e `SMTP_FROM`. Os segredos devem ser mantidos no `.env.docker` privado do ambiente; nunca no frontend, Git ou logs. Em `DEMO_MODE` ou sem SMTP, o endpoint não envia e informa que a recuperação não está habilitada. O cadastro não envia mensagem de confirmação nem exige verificação do e-mail.
+
 ## Escopo e operação
 
-Não há nova migration nem reset de contas/senhas existentes. Perfis acadêmicos continuam opcionais e editáveis no endpoint próprio; o cadastro não exige matrícula, disciplina, curso, deficiência, diagnóstico, laudo ou CPF. Verificação de e-mail e recuperação de senha por e-mail ainda não estão implementadas; não há envio de mensagens nesta entrega. O cadastro está habilitado também para testes locais de demonstração: criar somente contas fictícias nesse ambiente. O seed continua recusando bases com contas externas ao dataset; não deve ser usado para apagar ou reinicializar contas novas.
+Não há nova migration nem reset de contas/senhas existentes. Perfis acadêmicos continuam opcionais e editáveis no endpoint próprio; o cadastro não exige matrícula, disciplina, curso, deficiência, diagnóstico, laudo ou CPF. O cadastro está habilitado também para testes locais de demonstração: criar somente contas fictícias nesse ambiente. O seed continua recusando bases com contas externas ao dataset; não deve ser usado para apagar ou reinicializar contas novas.
 
 A branch main é a base para validação/testes locais; prod é a produção. Esta entrega é uma branch de funcionalidade com PR para main. Atualização de prod/deploy exige uma integração posterior deliberada.
 
