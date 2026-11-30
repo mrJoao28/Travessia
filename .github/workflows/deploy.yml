@@ -54,22 +54,22 @@ jobs:
           if (( smtp_count > 0 && smtp_count < ${#smtp_values[@]} )); then
             echo "Configure todos os seis secrets SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASSWORD e SMTP_FROM, ou nenhum deles." >&2
             exit 1
-          elif (( smtp_count == 0 )); then
+          fi
+          ssh_options=(-i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
+            -o UserKnownHostsFile="$GITHUB_WORKSPACE/deploy/ssh_known_hosts" \
+            -o StrictHostKeyChecking=yes)
+          checkout="set -euo pipefail; cd '$path'; git fetch origin prod; git merge-base --is-ancestor '$DEPLOY_SHA' origin/prod; git checkout -B prod '$DEPLOY_SHA'"
+          if (( smtp_count == 0 )); then
             echo "Secrets SMTP ausentes; configuração privada existente no servidor será preservada."
+            ssh "${ssh_options[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
+              "$checkout; bash scripts/deploy-prod.sh"
           else
-            python3 - <<'PY' | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
-              -o UserKnownHostsFile="$GITHUB_WORKSPACE/deploy/ssh_known_hosts" \
-              -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
-              "set -euo pipefail; cd '$path'; bash scripts/sync-prod-smtp.sh"
+            python3 - <<'PY' | ssh "${ssh_options[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
+              "$checkout; bash scripts/sync-prod-smtp.sh; bash scripts/deploy-prod.sh"
           import json, os, sys
           names = ("SMTP_HOST", "SMTP_PORT", "SMTP_SECURE", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM")
           json.dump({name: os.environ[name] for name in names}, sys.stdout)
           PY
           fi
-          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
-            -o UserKnownHostsFile="$GITHUB_WORKSPACE/deploy/ssh_known_hosts" \
-            -o StrictHostKeyChecking=yes \
-            "$DEPLOY_USER@$DEPLOY_HOST" \
-            "set -euo pipefail; cd '$path'; git fetch origin prod; git merge-base --is-ancestor '$DEPLOY_SHA' origin/prod; git checkout -B prod '$DEPLOY_SHA'; bash scripts/deploy-prod.sh"
       - name: Conferir HTTPS, páginas públicas, arquivos estáticos e acesso anônimo
         run: node scripts/check-production.mjs
