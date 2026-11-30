@@ -1,6 +1,12 @@
 // Better Auth's HTTP endpoints. No session token is stored in browser storage.
 export async function authRequest(
-  path: "sign-in/email" | "sign-up/email" | "sign-out" | "get-session",
+  path:
+    | "sign-in/email"
+    | "sign-up/email"
+    | "request-password-reset"
+    | "reset-password"
+    | "sign-out"
+    | "get-session",
   body?: unknown,
 ) {
   const response = await fetch(`/api/auth/${path}`, {
@@ -29,6 +35,18 @@ export async function authRequest(
     if (response.status === 429)
       throw new Error(
         "Muitas tentativas. Aguarde um pouco antes de tentar novamente.",
+      );
+    if (response.status === 503 && path === "request-password-reset")
+      throw new Error(
+        "A recuperação por e-mail ainda não está habilitada neste ambiente. Tente novamente mais tarde.",
+      );
+    if (path === "request-password-reset")
+      throw new Error(
+        "Não foi possível enviar a mensagem agora. Tente novamente mais tarde.",
+      );
+    if (path === "reset-password")
+      throw new Error(
+        "Este link não é mais válido. Peça uma nova mensagem de recuperação.",
       );
     throw new Error(
       "O serviço de sessão está indisponível. Tente novamente mais tarde.",
