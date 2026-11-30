@@ -149,7 +149,7 @@ try {
     "BETTER_AUTH_SECRET",
     "DEMO_USER_EMAIL",
     "DEMO_USER_PASSWORD",
-    "GEMINI_API_KEY",
+    "TOGETHER_API_KEY",
     "SUPABASE_STORAGE_SECRET",
   ])
     delete webEnv[key];
