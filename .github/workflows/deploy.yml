@@ -58,7 +58,7 @@ jobs:
           ssh_options=(-i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
             -o UserKnownHostsFile="$GITHUB_WORKSPACE/deploy/ssh_known_hosts" \
             -o StrictHostKeyChecking=yes)
-          checkout="set -euo pipefail; cd '$path'; git fetch origin prod; if ! git diff --quiet HEAD -- scripts/sync-prod-smtp.sh; then backup_dir=\"$path.deploy-backups\"; mkdir -p \"\$backup_dir\"; cp -p scripts/sync-prod-smtp.sh \"\$backup_dir/sync-prod-smtp.sh-\$DEPLOY_SHA-\$(date -u +%Y%m%dT%H%M%SZ)\"; git reset HEAD -- scripts/sync-prod-smtp.sh; git checkout -- scripts/sync-prod-smtp.sh; echo 'Edição local de sync-prod-smtp.sh preservada em backup fora do repositório.'; fi; git merge-base --is-ancestor '$DEPLOY_SHA' origin/prod; git checkout -B prod '$DEPLOY_SHA'"
+          checkout="set -euo pipefail; cd '$path'; git fetch origin prod; if ! git diff --quiet HEAD -- scripts/sync-prod-smtp.sh; then backup_dir=\"$path.deploy-backups\"; mkdir -p \"\$backup_dir\"; cp -p scripts/sync-prod-smtp.sh \"\$backup_dir/sync-prod-smtp.sh-$DEPLOY_SHA-\$(date -u +%Y%m%dT%H%M%SZ)\"; git reset HEAD -- scripts/sync-prod-smtp.sh; git checkout -- scripts/sync-prod-smtp.sh; echo 'Edição local de sync-prod-smtp.sh preservada em backup fora do repositório.'; fi; git merge-base --is-ancestor '$DEPLOY_SHA' origin/prod; git checkout -B prod '$DEPLOY_SHA'"
           if (( smtp_count == 0 )); then
             echo "Secrets SMTP ausentes; configuração privada existente no servidor será preservada."
             ssh "${ssh_options[@]}" "$DEPLOY_USER@$DEPLOY_HOST" \
