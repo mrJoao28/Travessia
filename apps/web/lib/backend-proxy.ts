@@ -183,12 +183,44 @@ export async function proxyBackend(
       cache: "no-store",
       signal: AbortSignal.timeout(30_000),
     });
-    if (upstream.status >= 300 && upstream.status < 400)
+    if (upstream.status >= 300 && upstream.status < 400) {
+      // Better Auth validates a password-reset token on this GET, then redirects
+      // the browser to the public reset form with the token in its query string.
+      // Relay only that fixed, same-origin destination; other upstream redirects
+      // remain blocked to prevent open redirects through the proxy.
+      if (passwordResetCallback && [302, 303].includes(upstream.status)) {
+        const location = upstream.headers.get("location");
+        if (location) {
+          try {
+            const redirect = new URL(location, publicOrigin);
+            const allowedQuery = [...redirect.searchParams.keys()].every((key) =>
+              key === "token" || key === "error",
+            );
+            if (
+              redirect.origin === publicOrigin &&
+              redirect.pathname === "/redefinir-senha" &&
+              !redirect.hash &&
+              allowedQuery
+            ) {
+              return new Response(null, {
+                status: upstream.status,
+                headers: {
+                  "Cache-Control": "no-store",
+                  Location: redirect.href,
+                },
+              });
+            }
+          } catch {
+            // Invalid or non-public locations fall through to the generic error.
+          }
+        }
+      }
       return failure(
         502,
         "UPSTREAM_REDIRECT",
         "Não foi possível concluir esta operação.",
       );
+    }
     const responseHeaders = new Headers({ "Cache-Control": "no-store" });
     for (const key of ["content-type", "retry-after", "etag", "content-disposition", "x-content-type-options"]) {
       const value = upstream.headers.get(key);
