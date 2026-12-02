@@ -82,7 +82,7 @@ export async function createApplication(db: PrismaClient, config: Config, provid
     res.locals.requestId = randomUUID(); res.setHeader('X-Request-Id', res.locals.requestId); res.setHeader('Cache-Control', 'no-store');
     try {
       if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers.origin !== config.origin) fail(403, 'INVALID_ORIGIN', 'Origem não autorizada.');
-      if (!['GET', 'HEAD', 'OPTIONS', 'DELETE'].includes(req.method) && !req.is('application/json')) fail(415, 'JSON_REQUIRED', 'Envie dados em JSON.');
+      if (!['GET', 'HEAD', 'OPTIONS', 'DELETE'].includes(req.method) && !req.is('application/json') && !(/^\\/v1\\/activities\\/[^/]+\\/material-sources\\/multipart\\/?$/.test(req.path) && req.is('multipart/form-data'))) fail(415, 'JSON_REQUIRED', 'Envie dados em JSON.');
       const limit = requestBodyLimit(req);
       if (Number(req.headers['content-length'] ?? 0) > limit) fail(413, 'BODY_TOO_LARGE', 'Conteúdo muito grande.');
       // The auth handler consumes the raw stream. Require a bounded length there;
