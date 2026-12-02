@@ -32,7 +32,8 @@ export async function proxyBackend(
     allowInternalHttp: process.env.API_INTERNAL_ALLOW_HTTP,
   },
 ) {
-  const maxBodyBytes = group === "v1" && /^(?:missions|activities)\/[^/]+\/material-sources$/.test(path.join("/")) && request.method === "POST" ? PDF_UPLOAD_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/material-adaptations\/[^/]+$/.test(path.join("/")) && request.method === "PATCH" ? PDF_EDIT_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/(?:strategy-plans(?:\/[^/]+)?|submissions)$/.test(path.join("/")) && ["POST", "PATCH"].includes(request.method) ? 2 * 1024 * 1024 : 64 * 1024;
+  const materialMultipart = group === "v1" && /^(?:missions|activities)\\/[^/]+\\/material-sources\\/multipart$/.test(path.join("/")) && request.method === "POST";
+  const maxBodyBytes = group === "v1" && (/^(?:missions|activities)\\/[^/]+\\/material-sources$/.test(path.join("/")) || materialMultipart) && request.method === "POST" ? PDF_UPLOAD_BODY_BYTES : group === "v1" && /^(?:missions|activities)\\/[^/]+\\/material-adaptations\\/[^/]+$/.test(path.join("/")) && request.method === "PATCH" ? PDF_EDIT_BODY_BYTES : group === "v1" && /^(?:missions|activities)\\/[^/]+\\/(?:strategy-plans(?:\\/[^/]+)?|submissions)$/.test(path.join("/")) && ["POST", "PATCH"].includes(request.method) ? 2 * 1024 * 1024 : 64 * 1024;
   if (!path.length || path.some((segment) => !/^[a-zA-Z0-9_-]+$/.test(segment)))
     return failure(400, "INVALID_PATH", "Caminho inválido.");
   const passwordResetCallback = group === "auth" &&
@@ -110,7 +111,8 @@ export async function proxyBackend(
         "ORIGIN_DENIED",
         "Recarregue a página antes de tentar novamente.",
       );
-    if (!request.headers.get("content-type")?.startsWith("application/json"))
+    const contentType = request.headers.get("content-type") ?? "";
+    if (!contentType.startsWith("application/json") && !(materialMultipart && contentType.startsWith("multipart/form-data;")))
       return failure(
         415,
         "UNSUPPORTED_MEDIA_TYPE",
