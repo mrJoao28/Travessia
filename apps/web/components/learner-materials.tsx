@@ -8,10 +8,11 @@ function LearnerPdfPreview({ missionId, assetId, title, downloadAllowed, downloa
   const [frameLoaded,setFrameLoaded]=useState(false);
   const [loadedPages,setLoadedPages]=useState<number[]>([]);
   const [failedPages,setFailedPages]=useState<number[]>([]);
+  const [pageIndex,setPageIndex]=useState(0);
   const url=materialAssetUrl(missionId,assetId,"pdf");
   useEffect(()=>{
     setAssetState(downloadAllowed ? "checking" : previewPages.length ? "available" : "failed");
-    setFrameLoaded(false);setLoadedPages([]);setFailedPages([]);
+    setFrameLoaded(false);setLoadedPages([]);setFailedPages([]);setPageIndex(0);
     if(!downloadAllowed)return;
     const controller=new AbortController();
     void fetch(url,{method:"HEAD",signal:controller.signal}).then(response=>{
@@ -28,11 +29,16 @@ function LearnerPdfPreview({ missionId, assetId, title, downloadAllowed, downloa
         : <p role="status">O arquivo está disponível e a prévia está sendo aberta…</p>}
     </> : <>
       {previewPages.length > 0 && <div className="learner-page-preview" aria-label={`Prévia visual de ${title}`}>
-        {previewPages.map(page=><figure className="prepared-page" key={page}>
+        <p className="small">Exibindo a página atual e as próximas duas para uma leitura mais fluida.</p>
+        <div className="form-actions">
+          <button type="button" className="text-button" disabled={pageIndex===0} onClick={()=>setPageIndex(value=>Math.max(0,value-1))}>Página anterior</button>
+          <button type="button" className="text-button" disabled={pageIndex+3>=previewPages.length} onClick={()=>setPageIndex(value=>Math.min(Math.max(0,previewPages.length-3),value+1))}>Próximas páginas</button>
+        </div>
+        {previewPages.slice(pageIndex,pageIndex+3).map(page=><figure className="prepared-page" key={page}>
           <figcaption>Página {page}</figcaption>
-          <img src={materialAssetUrl(missionId,assetId,`page-${page}`)} alt={`Página ${page} do documento ${title}`} onLoad={()=>setLoadedPages(pages=>pages.includes(page)?pages:[...pages,page])} onError={()=>setFailedPages(pages=>pages.includes(page)?pages:[...pages,page])}/>
+          <img loading="eager" decoding="async" src={materialAssetUrl(missionId,assetId,`page-${page}`)} alt={`Página ${page} do documento ${title}`} onLoad={()=>setLoadedPages(pages=>pages.includes(page)?pages:[...pages,page])} onError={()=>setFailedPages(pages=>pages.includes(page)?pages:[...pages,page])}/>
         </figure>)}
-      </div>}
+      </div>
       {previewPages.length===0 ? <p role="status">Não foi possível preparar uma prévia visual deste PDF. O arquivo original não está disponível para download.</p>
         : failedPages.length>0 ? <p role="alert">Não foi possível carregar todas as páginas da prévia. Avise o professor da turma.</p>
         : loadedPages.length===previewPages.length ? <p role="status">As páginas foram carregadas para leitura. O arquivo PDF original não está disponível para download.</p>
