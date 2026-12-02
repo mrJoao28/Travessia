@@ -38,7 +38,7 @@ function LearnerPdfPreview({ missionId, assetId, title, downloadAllowed, downloa
           <figcaption>Página {page}</figcaption>
           <img loading="eager" decoding="async" src={materialAssetUrl(missionId,assetId,`page-${page}`)} alt={`Página ${page} do documento ${title}`} onLoad={()=>setLoadedPages(pages=>pages.includes(page)?pages:[...pages,page])} onError={()=>setFailedPages(pages=>pages.includes(page)?pages:[...pages,page])}/>
         </figure>)}
-      </div>
+      </div>}
       {previewPages.length===0 ? <p role="status">Não foi possível preparar uma prévia visual deste PDF. O arquivo original não está disponível para download.</p>
         : failedPages.length>0 ? <p role="alert">Não foi possível carregar todas as páginas da prévia. Avise o professor da turma.</p>
         : loadedPages.filter(page=>previewPages.slice(pageIndex,pageIndex+3).includes(page)).length===Math.min(3,previewPages.length-pageIndex) ? <p role="status">As páginas foram carregadas para leitura. O arquivo PDF original não está disponível para download.</p>
