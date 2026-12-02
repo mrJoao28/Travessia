@@ -61,9 +61,11 @@ export function LearnerMaterials({ missionId, versionId }: { missionId: string; 
   }, [missionId, versionId, retry]);
   useEffect(() => {
     if (!items?.some(item => item.scope === "activity" && item.status === "processing")) return;
-    const timer = window.setTimeout(() => setRetry(value => value + 1), 5000);
-    return () => window.clearTimeout(timer);
-  }, [items]);
+    const events = new EventSource(`/api/v1/activities/${encodeURIComponent(missionId)}/material-events?versionId=${encodeURIComponent(versionId)}`);
+    events.addEventListener("material", () => setRetry(value => value + 1));
+    events.onerror = () => events.close();
+    return () => events.close();
+  }, [items, missionId, versionId]);
 
   return <section className="mission-supports" aria-labelledby="learner-materials-title">
     <h3 id="learner-materials-title" tabIndex={-1}>PDFs e materiais da atividade</h3>
