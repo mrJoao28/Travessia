@@ -157,19 +157,25 @@ export async function uploadMaterialSourceMultipart(input: { missionId: string; 
   form.set("versionId", input.versionId); form.set("title", input.title);
   form.set("downloadAllowed", String(input.downloadAllowed)); form.set("requestKey", input.requestKey);
   form.set("file", input.file, input.file.name);
-  const response = await fetch(`/api/v1/activities/${encodeURIComponent(input.missionId)}/material-sources/multipart`, {
-    method: "POST", credentials: "same-origin", cache: "no-store", body: form,
-    signal: AbortSignal.timeout(35_000),
-  });
-  // Keep older test fixtures and rolling deployments compatible while the multipart route propagates.
-  if (!response.ok && response.status !== 413) {
+  const fallback = async () => {
     const bytes = new Uint8Array(await input.file.arrayBuffer());
     let binary = ""; for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
     return api("uploadMaterialSource", { params: { id: input.missionId }, body: {
       versionId: input.versionId, title: input.title, downloadAllowed: input.downloadAllowed,
       base64: btoa(binary), requestKey: input.requestKey,
     } });
+  };
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1/activities/${encodeURIComponent(input.missionId)}/material-sources/multipart`, {
+      method: "POST", credentials: "same-origin", cache: "no-store", body: form,
+      signal: AbortSignal.timeout(35_000),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") return fallback();
+    throw error;
   }
+  if (!response.ok && response.status !== 413) return fallback();
   if (!response.ok) {
     const payload = await response.json().catch(() => null) as { message?: string } | null;
     throw new ApiError(response.status, "UPLOAD_FAILED", payload?.message ?? "Não foi possível enviar o PDF.");
