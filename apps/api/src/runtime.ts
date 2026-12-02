@@ -112,6 +112,7 @@ export async function createApplication(db: PrismaClient, config: Config, provid
   });
   express.post('/v1/activities/:id/material-sources/multipart', async (req: Request, res: Response) => {
     try {
+      if (req.headers.origin !== config.origin) return fail(403, 'INVALID_ORIGIN', 'Origem não autorizada.');
       const activityId = typeof req.params.id === 'string' ? req.params.id : req.params.id?.[0] ?? '';
       const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
       if (!session) return fail(401, 'UNAUTHENTICATED', 'Entre novamente para continuar.');
