@@ -13,6 +13,7 @@ import { checkDiskBudget, materialPath, materialRoot, removeMaterialFiles, visua
 import { extractedPages } from './materials.js';
 import { materialBatches, PDF_DOCUMENT_CHARACTERS, PDF_MAX_PAGES } from './material-limits.js';
 import { materialProvider, type MaterialProvider } from './material-provider.js';
+import { publishMaterial } from './draft-events.js';
 
 const tools = fileURLToPath(new URL('../material-tools/process.py', import.meta.url));
 export async function localProcess(mode: 'extract' | 'audio', path: string, input = ''): Promise<unknown> {
@@ -123,6 +124,7 @@ export class MaterialWorker {
         await progress(20 * 60_000);
         await this.render(job.row);
       }
+      publishMaterial(job.row.versionId);
     } catch (error) {
       if (job.type === 'source') await this.db.materialSource.updateMany({ where: { id: job.row.id, status: 'extracting' }, data: { status: 'failed', warnings: [`Não foi possível verificar o PDF. Use até ${PDF_MAX_PAGES} páginas, sem senha, formulários, anexos, links ou scripts.`] } });
       else {
@@ -138,6 +140,7 @@ export class MaterialWorker {
           },
         });
       }
+      publishMaterial(job.row.versionId);
     }
     return true;
   }
