@@ -169,7 +169,7 @@ export async function uploadMaterialSourceMultipart(input: { missionId: string; 
   try {
     response = await fetch(`/api/v1/activities/${encodeURIComponent(input.missionId)}/material-sources/multipart`, {
       method: "POST", credentials: "same-origin", cache: "no-store", body: form,
-      signal: AbortSignal.timeout(35_000),
+      signal: AbortSignal.timeout(5_000),
     });
   } catch {
     return fallback();
