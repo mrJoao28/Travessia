@@ -19,7 +19,7 @@ import { fail, missing } from './errors.js';
 import { ProductService } from './product.service.js';
 import { budget, digest } from './rate-limit.js';
 import type { DraftProvider } from './ai.js';
-import { subscribeDraft } from './draft-events.js';
+import { subscribeDraft, subscribeMaterial } from './draft-events.js';
 
 function requestBodyLimit({ path, method }: Request) {
   if (method === 'POST' && /^\/v1\/(?:missions|activities)\/[^/]+\/material-sources\/?$/.test(path)) return PDF_UPLOAD_BODY_BYTES;
@@ -42,6 +42,21 @@ export async function createApplication(db: PrismaClient, config: Config, provid
     res.status(status).json({ ...(payload && typeof payload === 'object' ? payload : { code: status === 400 ? 'INVALID_INPUT' : 'INTERNAL_ERROR', message: status === 400 ? 'Confira os campos informados.' : 'Não foi possível concluir a operação.' }), requestId: res.locals.requestId });
   }
   app.use(helmet());
+  express.get('/v1/activities/:id/material-events', async (req: Request, res: Response) => {
+    try {
+      const activityId = typeof req.params.id === 'string' ? req.params.id : req.params.id?.[0] ?? '';
+      const versionId = typeof req.query.versionId === 'string' ? req.query.versionId : '';
+      if (!versionId) return missing();
+      const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+      if (!session) return fail(401, 'UNAUTHENTICATED', 'Entre novamente para continuar.');
+      await service.execute('materialSources', session.user.id, { id: activityId }, {}, { versionId });
+      res.status(200).set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+      res.flushHeaders?.();
+      const unsubscribe = subscribeMaterial(versionId, res);
+      const heartbeat = setInterval(() => { try { res.write(': heartbeat\\n\\n'); } catch {} }, 30000);
+      req.on('close', () => { clearInterval(heartbeat); unsubscribe(); });
+    } catch (error) { respondError(error, req, res); }
+  });
   app.use((req: Request, res: Response, next: NextFunction) => {
     res.locals.requestId = randomUUID(); res.setHeader('X-Request-Id', res.locals.requestId); res.setHeader('Cache-Control', 'no-store');
     try {
