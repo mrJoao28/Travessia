@@ -41,7 +41,7 @@ function LearnerPdfPreview({ missionId, assetId, title, downloadAllowed, downloa
       </div>
       {previewPages.length===0 ? <p role="status">Não foi possível preparar uma prévia visual deste PDF. O arquivo original não está disponível para download.</p>
         : failedPages.length>0 ? <p role="alert">Não foi possível carregar todas as páginas da prévia. Avise o professor da turma.</p>
-        : loadedPages.length===previewPages.length ? <p role="status">As páginas foram carregadas para leitura. O arquivo PDF original não está disponível para download.</p>
+        : loadedPages.filter(page=>previewPages.slice(pageIndex,pageIndex+3).includes(page)).length===Math.min(3,previewPages.length-pageIndex) ? <p role="status">As páginas foram carregadas para leitura. O arquivo PDF original não está disponível para download.</p>
         : <p role="status">Carregando as páginas da prévia…</p>}
     </>}
     <section className="paper form-stack" aria-label="Download do documento">
