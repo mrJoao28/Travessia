@@ -31,9 +31,9 @@ async function readMultipart(req: Request, limit: number) {
   const body = Buffer.concat(chunks); const delimiter = Buffer.from(`--${boundary}`);
   const fields: Record<string,string> = {}; let file: Buffer | null = null;
   for (const part of body.toString('binary').split(delimiter.toString('binary'))) {
-    const start = part.indexOf('\\r\\n\\r\\n'); if (start < 0) continue;
+    const start = part.indexOf('\r\n\r\n'); if (start < 0) continue;
     const headers = part.slice(0,start); let value = part.slice(start+4);
-    if (value.endsWith('\\r\\n')) value = value.slice(0,-2);
+    if (value.endsWith('\r\n')) value = value.slice(0,-2);
     const name = /name="([^"]+)"/i.exec(headers)?.[1]; if (!name) continue;
     const filename = /filename="([^"]*)"/i.exec(headers)?.[1];
     if (filename !== undefined) file = Buffer.from(value, 'binary'); else fields[name] = value;
@@ -43,7 +43,7 @@ async function readMultipart(req: Request, limit: number) {
 }
 
 function requestBodyLimit({ path, method }: Request) {
-  if (method === 'POST' && /^\/v1\/(?:missions|activities)\/[^/]+\/material-sources\/?$/.test(path)) return PDF_UPLOAD_BODY_BYTES;
+  if (method === 'POST' && /^\/v1\/(?:missions|activities)\/[^/]+\/material-sources(?:\/multipart)?\/?$/.test(path)) return PDF_UPLOAD_BODY_BYTES;
   if (method === 'PATCH' && /^\/v1\/(?:missions|activities)\/[^/]+\/material-adaptations\/[^/]+\/?$/.test(path)) return PDF_EDIT_BODY_BYTES;
   if (['POST', 'PATCH'].includes(method) && /^\/v1\/(?:missions|activities)\/[^/]+\/(?:strategy-plans(?:\/[^/]+)?|submissions)\/?$/.test(path)) return 2 * 1024 * 1024;
   return 64 * 1024;
