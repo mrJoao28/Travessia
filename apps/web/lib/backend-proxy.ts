@@ -34,7 +34,6 @@ export async function proxyBackend(
 ) {
   const materialMultipart = group === "v1" && /^(?:missions|activities)\/[^/]+\/material-sources\/multipart$/.test(path.join("/")) && request.method === "POST";
   const maxBodyBytes = group === "v1" && (/^(?:missions|activities)\/[^/]+\/material-sources$/.test(path.join("/")) || materialMultipart) && request.method === "POST" ? PDF_UPLOAD_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/material-adaptations\/[^/]+$/.test(path.join("/")) && request.method === "PATCH" ? PDF_EDIT_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/(?:strategy-plans(?:\/[^/]+)?|submissions)$/.test(path.join("/")) && ["POST", "PATCH"].includes(request.method) ? 2 * 1024 * 1024 : 64 * 1024;
-  const maxBodyBytes = group === "v1" && (/^(?:missions|activities)\\/[^/]+\\/material-sources$/.test(path.join("/")) || materialMultipart) && request.method === "POST" ? PDF_UPLOAD_BODY_BYTES : group === "v1" && /^(?:missions|activities)\\/[^/]+\\/material-adaptations\\/[^/]+$/.test(path.join("/")) && request.method === "PATCH" ? PDF_EDIT_BODY_BYTES : group === "v1" && /^(?:missions|activities)\\/[^/]+\\/(?:strategy-plans(?:\\/[^/]+)?|submissions)$/.test(path.join("/")) && ["POST", "PATCH"].includes(request.method) ? 2 * 1024 * 1024 : 64 * 1024;
   if (!path.length || path.some((segment) => !/^[a-zA-Z0-9_-]+$/.test(segment)))
     return failure(400, "INVALID_PATH", "Caminho inválido.");
   const passwordResetCallback = group === "auth" &&
