@@ -161,6 +161,14 @@ export async function uploadMaterialSourceMultipart(input: { missionId: string; 
     method: "POST", credentials: "same-origin", cache: "no-store", body: form,
     signal: AbortSignal.timeout(35_000),
   });
+  if (!response.ok && [404, 405, 415].includes(response.status)) {
+    const bytes = new Uint8Array(await input.file.arrayBuffer());
+    let binary = ""; for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
+    return api("uploadMaterialSource", { params: { id: input.missionId }, body: {
+      versionId: input.versionId, title: input.title, downloadAllowed: input.downloadAllowed,
+      base64: btoa(binary), requestKey: input.requestKey,
+    } });
+  }
   if (!response.ok) {
     const payload = await response.json().catch(() => null) as { message?: string } | null;
     throw new ApiError(response.status, "UPLOAD_FAILED", payload?.message ?? "Não foi possível enviar o PDF.");
