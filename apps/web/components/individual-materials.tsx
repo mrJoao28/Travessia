@@ -56,7 +56,7 @@ export function IndividualMaterials({ missionId, versionId, classroomId, archive
       .then(([s,n,f,a])=>{ if(active){setStudents(sortStudentsByName(s));setShared(n);setSources(f.items);setAdaptations(a.items);} })
       .catch(reason=>{if(active)setError(errorMessage(reason));}).finally(()=>{if(active)setLoading(false);});
     return ()=>{active=false;};
-  },[missionId,versionId,classroomId,retry,studentId]);
+  },[missionId,versionId,classroomId,retry,studentId,showActivity]);
   const waiting = sources.some(s=>["queued","extracting"].includes(s.status)) || adaptations.some(a=>["queued","generating","rendering"].includes(a.status));
   useEffect(()=>{
     if(!waiting)return;
