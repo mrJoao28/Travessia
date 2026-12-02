@@ -18,10 +18,10 @@ import { publishDraft } from './draft-events.js';
 
 const versionInclude = { steps: { orderBy: { position: 'asc' as const } }, materials: true };
 const missionInclude = { draftVersion: { include: versionInclude }, publishedVersion: { include: versionInclude } };
-const submissionInclude = { feedback: { orderBy: { createdAt: 'asc' as const } },
+const submissionInclude = { feedback: { orderBy: { createdAt: 'asc' as const }, select: { id: true, content: true, createdAt: true, scores: true, totalPoints: true } },
   updatedBy: { select: { name: true } },
-  validations: { orderBy: [{ stepId: 'asc' as const }, { validatedAt: 'asc' as const }], include: { user: { select: { name: true } } } },
-  version: { include: { steps: { orderBy: { position: 'asc' as const }, include: { deadlineExtensions: true } } } } };
+  validations: { orderBy: [{ stepId: 'asc' as const }, { validatedAt: 'asc' as const }], select: { stepId: true, userId: true, contentHash: true, validatedAt: true, user: { select: { name: true } } } },
+  version: { include: { steps: { orderBy: { position: 'asc' as const }, select: { id: true, title: true, maxPoints: true, dueAt: true, deadlineExtensions: { select: { studentId: true, dueAt: true } } } } } } };
 type MissionRow = Prisma.MissionGetPayload<{ include: typeof missionInclude }>;
 
 export function missionView(row: MissionRow, teacher: boolean) {
