@@ -21,6 +21,27 @@ import { budget, digest } from './rate-limit.js';
 import type { DraftProvider } from './ai.js';
 import { subscribeDraft, subscribeMaterial } from './draft-events.js';
 
+
+async function readMultipart(req: Request, limit: number) {
+  const type = req.headers['content-type'] ?? '';
+  const boundary = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type)?.[1] ?? /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type)?.[2];
+  if (!boundary) return fail(400, 'INVALID_MULTIPART', 'Envie um formulário multipart válido.');
+  const chunks: Buffer[] = []; let size = 0;
+  for await (const chunk of req) { const value = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk); size += value.length; if (size > limit) return fail(413, 'BODY_TOO_LARGE', 'Conteúdo muito grande.'); chunks.push(value); }
+  const body = Buffer.concat(chunks); const delimiter = Buffer.from(`--${boundary}`);
+  const fields: Record<string,string> = {}; let file: Buffer | null = null;
+  for (const part of body.toString('binary').split(delimiter.toString('binary'))) {
+    const start = part.indexOf('\\r\\n\\r\\n'); if (start < 0) continue;
+    const headers = part.slice(0,start); let value = part.slice(start+4);
+    if (value.endsWith('\\r\\n')) value = value.slice(0,-2);
+    const name = /name="([^"]+)"/i.exec(headers)?.[1]; if (!name) continue;
+    const filename = /filename="([^"]*)"/i.exec(headers)?.[1];
+    if (filename !== undefined) file = Buffer.from(value, 'binary'); else fields[name] = value;
+  }
+  if (!file) return fail(400, 'INVALID_MULTIPART', 'Anexe um PDF válido.');
+  return { fields, file };
+}
+
 function requestBodyLimit({ path, method }: Request) {
   if (method === 'POST' && /^\/v1\/(?:missions|activities)\/[^/]+\/material-sources\/?$/.test(path)) return PDF_UPLOAD_BODY_BYTES;
   if (method === 'PATCH' && /^\/v1\/(?:missions|activities)\/[^/]+\/material-adaptations\/[^/]+\/?$/.test(path)) return PDF_EDIT_BODY_BYTES;
@@ -87,6 +108,19 @@ export async function createApplication(db: PrismaClient, config: Config, provid
         await budget(db, `${scope}-global`, scope === 'signup' ? 30 : 200, 60);
       }
       await toNodeHandler(auth)(req, res);
+    } catch (error) { respondError(error, req, res); }
+  });
+  express.post('/v1/activities/:id/material-sources/multipart', async (req: Request, res: Response) => {
+    try {
+      const activityId = typeof req.params.id === 'string' ? req.params.id : req.params.id?.[0] ?? '';
+      const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+      if (!session) return fail(401, 'UNAUTHENTICATED', 'Entre novamente para continuar.');
+      const parsed = await readMultipart(req, PDF_UPLOAD_BODY_BYTES);
+      const result = await service.execute('uploadMaterialSource', session.user.id, { id: activityId }, {
+        versionId: parsed.fields.versionId ?? '', title: parsed.fields.title ?? '', downloadAllowed: parsed.fields.downloadAllowed === 'true',
+        requestKey: parsed.fields.requestKey ?? '', base64: parsed.file.toString('base64'),
+      }, {});
+      res.status(200).json(result);
     } catch (error) { respondError(error, req, res); }
   });
   express.get('/v1/submissions/:id/events', async (req: Request, res: Response) => {
