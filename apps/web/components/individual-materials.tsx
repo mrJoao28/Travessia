@@ -60,14 +60,10 @@ export function IndividualMaterials({ missionId, versionId, classroomId, archive
   const waiting = sources.some(s=>["queued","extracting"].includes(s.status)) || adaptations.some(a=>["queued","generating","rendering"].includes(a.status));
   useEffect(()=>{
     if(!waiting)return;
-    let cancelled=false; let timer: ReturnType<typeof setTimeout>;
-    const poll = async()=>{
-      try { const [s,a]=await Promise.all([api("materialSources",{params:{id:missionId},query:{versionId}}),api("materialAdaptations",{params:{id:missionId},query:{versionId}})]);
-        if(!cancelled){setSources(s.items);setAdaptations(a.items);setError("");}
-      } catch(reason){if(!cancelled)setError(errorMessage(reason));}
-      if(!cancelled)timer=setTimeout(()=>{void poll();},4000);
-    };
-    timer=setTimeout(()=>{void poll();},2000); return ()=>{cancelled=true;clearTimeout(timer);};
+    const events = new EventSource(`/api/v1/activities/${encodeURIComponent(missionId)}/material-events?versionId=${encodeURIComponent(versionId)}`);
+    events.addEventListener("material", () => setRetry(value => value + 1));
+    events.onerror = () => events.close();
+    return () => events.close();
   },[waiting,missionId,versionId]);
   useEffect(()=>{
     if(!current || dirty)return;
