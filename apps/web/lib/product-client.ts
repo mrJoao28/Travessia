@@ -171,9 +171,8 @@ export async function uploadMaterialSourceMultipart(input: { missionId: string; 
       method: "POST", credentials: "same-origin", cache: "no-store", body: form,
       signal: AbortSignal.timeout(35_000),
     });
-  } catch (error) {
-    if (error instanceof Error && error.name === "TimeoutError") return fallback();
-    throw error;
+  } catch {
+    return fallback();
   }
   if (!response.ok && response.status !== 413) return fallback();
   if (!response.ok) {
