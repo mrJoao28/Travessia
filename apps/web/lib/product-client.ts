@@ -144,3 +144,19 @@ export async function pages<
   }
   throw new Error("A lista excede o limite desta visualização.");
 }
+
+export async function uploadMaterialSourceMultipart(input: { missionId: string; versionId: string; title: string; downloadAllowed: boolean; requestKey: string; file: File }): Promise<ApiResponse<"uploadMaterialSource">> {
+  const form = new FormData();
+  form.set("versionId", input.versionId); form.set("title", input.title);
+  form.set("downloadAllowed", String(input.downloadAllowed)); form.set("requestKey", input.requestKey);
+  form.set("file", input.file, input.file.name);
+  const response = await fetch(`/api/v1/activities/${encodeURIComponent(input.missionId)}/material-sources/multipart`, {
+    method: "POST", credentials: "same-origin", cache: "no-store", body: form,
+    signal: AbortSignal.timeout(35_000),
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { message?: string } | null;
+    throw new ApiError(response.status, "UPLOAD_FAILED", payload?.message ?? "Não foi possível enviar o PDF.");
+  }
+  return response.json() as Promise<ApiResponse<"uploadMaterialSource">>;
+}
