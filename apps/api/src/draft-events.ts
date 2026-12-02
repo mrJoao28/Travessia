@@ -27,11 +27,11 @@ const materialSubscribers = new Map<string, Set<Response>>();
 export function subscribeMaterial(versionId: string, response: Response) {
   const listeners = materialSubscribers.get(versionId) ?? new Set<Response>();
   listeners.add(response); materialSubscribers.set(versionId, listeners);
-  response.write(": connected\\n\\n");
+  response.write(": connected\n\n");
   return () => { listeners.delete(response); if (!listeners.size) materialSubscribers.delete(versionId); };
 }
 export function publishMaterial(versionId: string) {
   const listeners = materialSubscribers.get(versionId);
   if (!listeners) return;
-  for (const response of listeners) { try { response.write("event: material\\ndata: {}\\n\\n"); } catch { listeners.delete(response); } }
+  for (const response of listeners) { try { response.write("event: material\ndata: {}\n\n"); } catch { listeners.delete(response); } }
 }
