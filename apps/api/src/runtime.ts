@@ -74,7 +74,7 @@ export async function createApplication(db: PrismaClient, config: Config, provid
       res.status(200).set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
       res.flushHeaders?.();
       const unsubscribe = subscribeMaterial(versionId, res);
-      const heartbeat = setInterval(() => { try { res.write(': heartbeat\\n\\n'); } catch {} }, 30000);
+      const heartbeat = setInterval(() => { try { res.write(': heartbeat\n\n'); } catch {} }, 30000);
       req.on('close', () => { clearInterval(heartbeat); unsubscribe(); });
     } catch (error) { respondError(error, req, res); }
   });
@@ -138,7 +138,7 @@ export async function createApplication(db: PrismaClient, config: Config, provid
       });
       res.flushHeaders?.();
       const unsubscribe = subscribeDraft(submissionId, res);
-      const heartbeat = setInterval(() => { try { res.write(': heartbeat\\n\\n'); } catch {} }, 30000);
+      const heartbeat = setInterval(() => { try { res.write(': heartbeat\n\n'); } catch {} }, 30000);
       req.on('close', () => { clearInterval(heartbeat); unsubscribe(); });
     } catch (error) { respondError(error, req, res); }
   });
