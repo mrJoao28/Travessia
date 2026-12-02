@@ -128,21 +128,28 @@ export function errorMessage(error: unknown) {
     : "Não foi possível concluir a operação.";
 }
 
+const pageCache = new Map<string, { expiresAt: number; promise: Promise<unknown[]> }>();
 export async function pages<
   K extends "classrooms" | "missions" | "submissions" | "barriers" | "members" | "invitations" | "strategyRecipients" | "sharedLearningNeeds",
 >(operation: K, id?: string, query?: ApiOperations[K]["query"]) {
-  const items: Array<ApiResponse<K>["items"][number]> = [];
-  let cursor: string | undefined;
-  for (let page = 0; page < 100; page++) {
-    const params = (id ? { id } : {}) as ApiOperations[K]["params"];
-    const response = await api(operation, { params, cursor, query });
-    items.push(...(response.items as Array<ApiResponse<K>["items"][number]>));
-    if (!response.nextCursor) return items as ApiResponse<K>["items"];
-    if (cursor === response.nextCursor)
-      throw new Error("Não foi possível carregar a próxima página.");
-    cursor = response.nextCursor;
-  }
-  throw new Error("A lista excede o limite desta visualização.");
+  const cacheKey = JSON.stringify([operation, id ?? "", query ?? {}]);
+  const cached = pageCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.promise as Promise<ApiResponse<K>["items"]>;
+  const promise = (async () => {
+    const items: Array<ApiResponse<K>["items"][number]> = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 100; page++) {
+      const params = (id ? { id } : {}) as ApiOperations[K]["params"];
+      const response = await api(operation, { params, cursor, query });
+      items.push(...(response.items as Array<ApiResponse<K>["items"][number]>));
+      if (!response.nextCursor) return items as ApiResponse<K>["items"];
+      if (cursor === response.nextCursor) throw new Error("Não foi possível carregar a próxima página.");
+      cursor = response.nextCursor;
+    }
+    throw new Error("A lista excede o limite desta visualização.");
+  })();
+  pageCache.set(cacheKey, { expiresAt: Date.now() + 1500, promise: promise as Promise<unknown[]> });
+  try { return await promise; } catch (error) { pageCache.delete(cacheKey); throw error; }
 }
 
 export async function uploadMaterialSourceMultipart(input: { missionId: string; versionId: string; title: string; downloadAllowed: boolean; requestKey: string; file: File }): Promise<ApiResponse<"uploadMaterialSource">> {
