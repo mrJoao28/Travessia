@@ -169,12 +169,12 @@ export async function uploadMaterialSourceMultipart(input: { missionId: string; 
   try {
     response = await fetch(`/api/v1/activities/${encodeURIComponent(input.missionId)}/material-sources/multipart`, {
       method: "POST", credentials: "same-origin", cache: "no-store", body: form,
-      signal: AbortSignal.timeout(5_000),
+      signal: AbortSignal.timeout(60_000),
     });
   } catch {
-    return fallback();
+    throw new ApiError(503, "NETWORK_ERROR", "Não foi possível enviar o PDF. Tente novamente.");
   }
-  if (!response.ok && response.status !== 413) return fallback();
+  if (!response.ok && [404, 405, 415].includes(response.status)) return fallback();
   if (!response.ok) {
     const payload = await response.json().catch(() => null) as { message?: string } | null;
     throw new ApiError(response.status, "UPLOAD_FAILED", payload?.message ?? "Não foi possível enviar o PDF.");
