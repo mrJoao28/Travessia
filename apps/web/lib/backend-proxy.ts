@@ -144,8 +144,19 @@ export async function proxyBackend(
   headers.set("x-forwarded-host", new URL(publicOrigin).host);
   headers.set("x-forwarded-proto", new URL(publicOrigin).protocol.slice(0, -1));
   try {
-    let body: Uint8Array | undefined;
-    if (!safeMethods.has(request.method)) {
+    let body: Uint8Array | ReadableStream<Uint8Array> | undefined;
+    if (!safeMethods.has(request.method) && materialMultipart) {
+      if (Number(request.headers.get("content-length")) > maxBodyBytes) return failure(413, "BODY_TOO_LARGE", "O conteúdo excede o limite permitido.");
+      if (!request.body) return failure(400, "INVALID_MULTIPART", "Anexe um PDF válido.");
+      let bytes = 0;
+      body = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller) {
+          bytes += chunk.byteLength;
+          if (bytes > maxBodyBytes) throw new Error("BODY_TOO_LARGE");
+          controller.enqueue(chunk);
+        },
+      }));
+    } else if (!safeMethods.has(request.method)) {
       if (Number(request.headers.get("content-length")) > maxBodyBytes)
         return failure(
           413,
@@ -181,6 +192,7 @@ export async function proxyBackend(
       method: request.method,
       headers,
       body: body as BodyInit | undefined,
+      ...(materialMultipart ? { duplex: "half" as const } : {}),
       redirect: "manual",
       cache: "no-store",
       signal: AbortSignal.timeout(30_000),
