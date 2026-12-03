@@ -352,6 +352,10 @@ export class ProductService {
             tx.material.count({ where: { version: { missionId: id }, storagePath: { not: null } } }),
           ]);
           if (submissions || barriers || files) return fail(409, 'MISSION_DELETE_BLOCKED', 'Esta atividade possui histórico ou arquivos. Use Arquivar atividade para preservá-los.');
+          // Clear the activity's pointers to its versions first. The versions
+          // belong to the activity and are removed by the cascading relation;
+          // keeping these reverse foreign keys set can block that cascade.
+          await tx.mission.update({ where: { id }, data: { draftVersionId: null, publishedVersionId: null } });
           await tx.mission.delete({ where: { id } });
           await tx.auditEvent.create({ data: { actorId: userId, action: 'mission.delete', resourceId: id } });
           return { deleted: true as const };
