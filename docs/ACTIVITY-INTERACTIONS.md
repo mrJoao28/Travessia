@@ -12,6 +12,9 @@ O professor pode escolher um formato por etapa. Nas perguntas de escolha única 
 - **Verdadeiro ou falso.**
 - **Preencher espaços:** texto com até cinco lacunas numeradas.
 - **Escala de confiança:** estudante sinaliza se precisa de orientação ou se consegue continuar.
+- **Código:** estudante escolhe ou informa a linguagem e escreve em uma área monoespaçada. O professor pode limitar a linguagens selecionadas ou liberar qualquer linguagem; também pode permitir que a pessoa escreva outra linguagem. O código é guardado como texto para revisão humana, sem execução ou nota automática.
+
+O editor mostra um resumo do formato escolhido, e esse mesmo resumo aparece em destaque na atividade do estudante. Assim, a pessoa sabe o que fazer antes de responder. A API valida linguagem e conteúdo no envio final.
 
 As respostas esperadas são referências privadas de quem revisa a atividade. A plataforma não corrige automaticamente nem atribui nota. O professor consulta as respostas por etapa e fornece o feedback. Em atividades em grupo, os formatos seguem as regras atuais de rascunho compartilhado e validação da equipe.
 

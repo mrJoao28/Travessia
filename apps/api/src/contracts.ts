@@ -7,10 +7,13 @@ const text = z.string().trim().min(1).max(6000);
 const short = z.string().trim().min(1).max(200);
 const date = z.iso.datetime();
 const activityInteraction = z.strictObject({
-  type: z.enum(['written', 'short_text', 'single_choice', 'multiple_choice', 'true_false', 'fill_blank', 'confidence']),
+  type: z.enum(['written', 'short_text', 'single_choice', 'multiple_choice', 'true_false', 'fill_blank', 'confidence', 'code']),
   question: z.string().trim().max(1000).optional(),
   options: z.array(z.string().trim().min(1).max(200)).max(8).optional(),
   answerKey: z.array(z.string().trim().min(1).max(200)).max(8).optional(),
+  languageMode: z.enum(['any', 'specific']).optional(),
+  languages: z.array(z.string().trim().min(1).max(50)).max(20).optional(),
+  allowCustomLanguage: z.boolean().optional(),
 }).superRefine((value, ctx) => {
   if (value.type !== 'written' && !value.question?.trim())
     ctx.addIssue({ code: 'custom', path: ['question'], message: 'Escreva a pergunta ou orientação.' });
@@ -33,6 +36,14 @@ const activityInteraction = z.strictObject({
   }
   if (value.type === 'single_choice' && (value.answerKey?.length ?? 0) > 1)
     ctx.addIssue({ code: 'custom', path: ['answerKey'], message: 'Marque no máximo uma resposta esperada.' });
+  if (value.type === 'code') {
+    if (!value.languageMode)
+      ctx.addIssue({ code: 'custom', path: ['languageMode'], message: 'Escolha quais linguagens serão aceitas.' });
+    if (value.languageMode === 'specific' && (!value.languages?.length || new Set(value.languages).size !== value.languages.length))
+      ctx.addIssue({ code: 'custom', path: ['languages'], message: 'Selecione linguagens diferentes para esta etapa.' });
+    if (value.languageMode === 'any' && value.languages?.length)
+      ctx.addIssue({ code: 'custom', path: ['languages'], message: 'Remova a lista quando qualquer linguagem estiver liberada.' });
+  }
 });
 const list = <T extends z.ZodType>(item: T) => z.strictObject({ items: z.array(item), nextCursor: z.string().nullable() });
 export const page = z.strictObject({ limit: z.coerce.number().int().min(1).max(50).default(20), cursor: id.optional() });

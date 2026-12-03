@@ -9524,7 +9524,8 @@
                                                 "multiple_choice",
                                                 "true_false",
                                                 "fill_blank",
-                                                "confidence"
+                                                "confidence",
+                                                "code"
                                               ]
                                             },
                                             "question": {
@@ -9548,6 +9549,25 @@
                                                 "minLength": 1,
                                                 "maxLength": 200
                                               }
+                                            },
+                                            "languageMode": {
+                                              "type": "string",
+                                              "enum": [
+                                                "any",
+                                                "specific"
+                                              ]
+                                            },
+                                            "languages": {
+                                              "maxItems": 20,
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 50
+                                              }
+                                            },
+                                            "allowCustomLanguage": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -9775,7 +9795,8 @@
                                                 "multiple_choice",
                                                 "true_false",
                                                 "fill_blank",
-                                                "confidence"
+                                                "confidence",
+                                                "code"
                                               ]
                                             },
                                             "question": {
@@ -9799,6 +9820,25 @@
                                                 "minLength": 1,
                                                 "maxLength": 200
                                               }
+                                            },
+                                            "languageMode": {
+                                              "type": "string",
+                                              "enum": [
+                                                "any",
+                                                "specific"
+                                              ]
+                                            },
+                                            "languages": {
+                                              "maxItems": 20,
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 50
+                                              }
+                                            },
+                                            "allowCustomLanguage": {
+                                              "type": "boolean"
                                             }
                                           },
                                           "required": [
@@ -10098,7 +10138,8 @@
                                 "multiple_choice",
                                 "true_false",
                                 "fill_blank",
-                                "confidence"
+                                "confidence",
+                                "code"
                               ]
                             },
                             "question": {
@@ -10122,6 +10163,25 @@
                                 "minLength": 1,
                                 "maxLength": 200
                               }
+                            },
+                            "languageMode": {
+                              "type": "string",
+                              "enum": [
+                                "any",
+                                "specific"
+                              ]
+                            },
+                            "languages": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 50
+                              }
+                            },
+                            "allowCustomLanguage": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -10321,7 +10381,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -10345,6 +10406,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -10572,7 +10652,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -10596,6 +10677,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -10915,7 +11015,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -10939,6 +11040,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -11166,7 +11286,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -11190,6 +11311,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -11475,7 +11615,8 @@
                                 "multiple_choice",
                                 "true_false",
                                 "fill_blank",
-                                "confidence"
+                                "confidence",
+                                "code"
                               ]
                             },
                             "question": {
@@ -11499,6 +11640,25 @@
                                 "minLength": 1,
                                 "maxLength": 200
                               }
+                            },
+                            "languageMode": {
+                              "type": "string",
+                              "enum": [
+                                "any",
+                                "specific"
+                              ]
+                            },
+                            "languages": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 50
+                              }
+                            },
+                            "allowCustomLanguage": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -11720,7 +11880,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -11744,6 +11905,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -11971,7 +12151,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -11995,6 +12176,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -12408,7 +12608,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -12432,6 +12633,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -12659,7 +12879,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -12683,6 +12904,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -13029,7 +13269,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -13053,6 +13294,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -13280,7 +13540,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -13304,6 +13565,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -13636,7 +13916,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -13660,6 +13941,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [
@@ -13887,7 +14187,8 @@
                                           "multiple_choice",
                                           "true_false",
                                           "fill_blank",
-                                          "confidence"
+                                          "confidence",
+                                          "code"
                                         ]
                                       },
                                       "question": {
@@ -13911,6 +14212,25 @@
                                           "minLength": 1,
                                           "maxLength": 200
                                         }
+                                      },
+                                      "languageMode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "any",
+                                          "specific"
+                                        ]
+                                      },
+                                      "languages": {
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 50
+                                        }
+                                      },
+                                      "allowCustomLanguage": {
+                                        "type": "boolean"
                                       }
                                     },
                                     "required": [

@@ -63,6 +63,23 @@ export const barrierView = (b: {id: string; stepId: string; description: string;
   ({ id: b.id, stepId: b.stepId, description: b.description, sharedWithTeacher: b.sharedWithTeacher, response: b.response, createdAt: b.createdAt });
 
 export function isInstructorRole(role: string) { return role === 'teacher' || role === 'monitor'; }
+
+function validCodeResponse(interaction: unknown, response: string, required: boolean) {
+  if (!interaction || typeof interaction !== 'object' || Array.isArray(interaction)) return true;
+  const settings = interaction as { type?: unknown; languageMode?: unknown; languages?: unknown; allowCustomLanguage?: unknown };
+  if (settings.type !== 'code') return true;
+  if (!required) return true;
+  if (!response.trim()) return !required;
+  let answer: unknown;
+  try { answer = JSON.parse(response); } catch { return false; }
+  if (!answer || typeof answer !== 'object' || Array.isArray(answer)) return false;
+  const { language, source } = answer as { language?: unknown; source?: unknown };
+  if (typeof language !== 'string' || !language.trim() || language.trim().length > 50 ||
+    typeof source !== 'string' || !source.trim() || source.length > 10000) return false;
+  if (settings.languageMode === 'any') return true;
+  const allowed = Array.isArray(settings.languages) ? settings.languages.filter((item): item is string => typeof item === 'string') : [];
+  return allowed.includes(language) || (settings.allowCustomLanguage === true && !allowed.includes(language));
+}
 const instructorRoles = ['teacher', 'monitor'] as const;
 const classroomRoles = ['student', ...instructorRoles] as const;
 export async function membership(tx: Tx, userId: string, classroomId: string, teacher = false) {
@@ -550,6 +567,12 @@ export class ProductService {
           for (const [stepId, response] of Object.entries(stepResponses)) if (!stepIds.has(stepId) || typeof response !== 'string' || response.length > 12000) return fail(400, 'INVALID_STEP_RESPONSES', 'Respostas por etapa inválidas.');
           const requestedStepIds = input.submitStepIds ?? [];
           if (requestedStepIds.some(stepId => !stepIds.has(stepId))) return fail(400, 'INVALID_PROGRESS', 'Atividade parcial inválida.');
+          for (const step of version.steps) {
+            const response = stepResponses[step.id] ?? '';
+            const mustAnswer = input.status === 'submitted' || requestedStepIds.includes(step.id);
+            if (!validCodeResponse(step.interaction, response, mustAnswer))
+              return fail(400, 'INVALID_CODE_RESPONSE', 'Confira a linguagem e o código desta etapa antes de enviar.');
+          }
           if (requestedStepIds.length && !group) return fail(400, 'PARTIAL_GROUP_ONLY', 'Envio parcial está disponível para atividades em equipe.');
           let submittedStepIds = Array.isArray(old?.submittedStepIds) ? old.submittedStepIds.filter((stepId): stepId is string => typeof stepId === 'string') : [];
           const submittedStepAt: Record<string, string> = old?.submittedStepAt && typeof old.submittedStepAt === 'object' && !Array.isArray(old.submittedStepAt) ? { ...(old.submittedStepAt as Record<string, string>) } : {};
