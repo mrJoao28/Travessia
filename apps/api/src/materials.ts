@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { Prisma, type MaterialAdaptation, type MaterialSource, type PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import type { Body, Operation } from './contracts.js';
@@ -56,12 +56,14 @@ export class MaterialService {
       }
       if (row.status === 'archived') return fail(409, 'MISSION_ARCHIVED', 'Atividade arquivada.');
       if (op === 'uploadMaterialSource') {
-        const input = body as Body<'uploadMaterialSource'>; current(input.versionId);
-        const invalidBase64 = input.base64.length % 4 !== 0 || /[^A-Za-z0-9+/]/.test(input.base64.replace(/={1,2}$/, ''));
-        if (invalidBase64) return fail(400, 'INVALID_PDF', 'Envie um PDF válido.');
-        const bytes = Buffer.from(input.base64, 'base64');
+        const input = body as Body<'uploadMaterialSource'> & { fileBytes?: Buffer }; current(input.versionId);
+        if (!input.fileBytes) {
+          const invalidBase64 = input.base64.length % 4 !== 0 || /[^A-Za-z0-9+/]/.test(input.base64.replace(/={1,2}$/, ''));
+          if (invalidBase64) return fail(400, 'INVALID_PDF', 'Envie um PDF válido.');
+        }
+        const bytes = input.fileBytes ?? Buffer.from(input.base64, 'base64');
         if (bytes.length > PDF_MAX_BYTES || bytes.length < 8 || bytes.subarray(0, 5).toString() !== '%PDF-') return fail(400, 'INVALID_PDF', `Envie um PDF de até ${PDF_MAX_MB} MB.`);
-        const hash = digest(input.base64);
+        const hash = input.fileBytes ? createHash('sha256').update(bytes).digest('hex') : digest(input.base64);
         const old = await tx.materialSource.findUnique({ where: { versionId_requestKey: { versionId: input.versionId, requestKey: input.requestKey } } });
         if (old) { if (old.hash !== hash || old.title !== input.title || old.downloadAllowed !== input.downloadAllowed) return fail(409, 'IDEMPOTENCY_CONFLICT', 'Solicitação já utilizada.'); return sourcePublic(old); }
         const duplicate = await tx.materialSource.findFirst({ where: { versionId: input.versionId, hash, downloadAllowed: input.downloadAllowed, status: { not: 'failed' }, expiresAt: { gt: new Date() } } });

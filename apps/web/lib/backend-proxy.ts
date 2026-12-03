@@ -32,7 +32,8 @@ export async function proxyBackend(
     allowInternalHttp: process.env.API_INTERNAL_ALLOW_HTTP,
   },
 ) {
-  const maxBodyBytes = group === "v1" && /^(?:missions|activities)\/[^/]+\/material-sources$/.test(path.join("/")) && request.method === "POST" ? PDF_UPLOAD_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/material-adaptations\/[^/]+$/.test(path.join("/")) && request.method === "PATCH" ? PDF_EDIT_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/(?:strategy-plans(?:\/[^/]+)?|submissions)$/.test(path.join("/")) && ["POST", "PATCH"].includes(request.method) ? 2 * 1024 * 1024 : 64 * 1024;
+  const materialMultipart = group === "v1" && /^(?:missions|activities)\/[^/]+\/material-sources\/multipart$/.test(path.join("/")) && request.method === "POST";
+  const maxBodyBytes = group === "v1" && (/^(?:missions|activities)\/[^/]+\/material-sources$/.test(path.join("/")) || materialMultipart) && request.method === "POST" ? PDF_UPLOAD_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/material-adaptations\/[^/]+$/.test(path.join("/")) && request.method === "PATCH" ? PDF_EDIT_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/(?:strategy-plans(?:\/[^/]+)?|submissions)$/.test(path.join("/")) && ["POST", "PATCH"].includes(request.method) ? 2 * 1024 * 1024 : 64 * 1024;
   if (!path.length || path.some((segment) => !/^[a-zA-Z0-9_-]+$/.test(segment)))
     return failure(400, "INVALID_PATH", "Caminho inválido.");
   const passwordResetCallback = group === "auth" &&
@@ -110,7 +111,8 @@ export async function proxyBackend(
         "ORIGIN_DENIED",
         "Recarregue a página antes de tentar novamente.",
       );
-    if (!request.headers.get("content-type")?.startsWith("application/json"))
+    const contentType = request.headers.get("content-type") ?? "";
+    if (!contentType.startsWith("application/json") && !(materialMultipart && contentType.startsWith("multipart/form-data;")))
       return failure(
         415,
         "UNSUPPORTED_MEDIA_TYPE",
@@ -142,8 +144,19 @@ export async function proxyBackend(
   headers.set("x-forwarded-host", new URL(publicOrigin).host);
   headers.set("x-forwarded-proto", new URL(publicOrigin).protocol.slice(0, -1));
   try {
-    let body: Uint8Array | undefined;
-    if (!safeMethods.has(request.method)) {
+    let body: Uint8Array | ReadableStream<Uint8Array> | undefined;
+    if (!safeMethods.has(request.method) && materialMultipart) {
+      if (Number(request.headers.get("content-length")) > maxBodyBytes) return failure(413, "BODY_TOO_LARGE", "O conteúdo excede o limite permitido.");
+      if (!request.body) return failure(400, "INVALID_MULTIPART", "Anexe um PDF válido.");
+      let bytes = 0;
+      body = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller) {
+          bytes += chunk.byteLength;
+          if (bytes > maxBodyBytes) throw new Error("BODY_TOO_LARGE");
+          controller.enqueue(chunk);
+        },
+      }));
+    } else if (!safeMethods.has(request.method)) {
       if (Number(request.headers.get("content-length")) > maxBodyBytes)
         return failure(
           413,
@@ -179,9 +192,10 @@ export async function proxyBackend(
       method: request.method,
       headers,
       body: body as BodyInit | undefined,
+      ...(materialMultipart ? { duplex: "half" as const } : {}),
       redirect: "manual",
       cache: "no-store",
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(materialMultipart ? 60_000 : 30_000),
     });
     if (upstream.status >= 300 && upstream.status < 400) {
       // Better Auth validates a password-reset token on this GET, then redirects
