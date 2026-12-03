@@ -229,6 +229,15 @@ export function LiveMission({
         return Array.isArray(values) && values.length === blanks && values.every(value => typeof value === "string" && value.trim());
       } catch { return false; }
     }
+    if (interaction.type === "code") {
+      try {
+        const answer: unknown = JSON.parse(content);
+        if (!answer || typeof answer !== "object" || Array.isArray(answer)) return false;
+        const item = answer as { language?: unknown; source?: unknown };
+        if (typeof item.language !== "string" || !item.language.trim() || typeof item.source !== "string" || !item.source.trim()) return false;
+        return interaction.languageMode === "any" || (interaction.languages ?? []).includes(item.language) || interaction.allowCustomLanguage === true;
+      } catch { return false; }
+    }
     return Boolean(content.trim());
   }
   async function save(status: "draft" | "submitted", automatic = false, submitStepIds: string[] = []) {

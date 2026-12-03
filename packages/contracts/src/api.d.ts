@@ -3993,10 +3993,14 @@ export interface operations {
                                     example: string;
                                     interaction?: {
                                         /** @enum {string} */
-                                        type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                        type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                         question?: string;
                                         options?: string[];
                                         answerKey?: string[];
+                                        /** @enum {string} */
+                                        languageMode?: "any" | "specific";
+                                        languages?: string[];
+                                        allowCustomLanguage?: boolean;
                                     };
                                     dueAt: string | null;
                                     deadlineExtended: boolean;
@@ -4032,10 +4036,14 @@ export interface operations {
                                     example: string;
                                     interaction?: {
                                         /** @enum {string} */
-                                        type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                        type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                         question?: string;
                                         options?: string[];
                                         answerKey?: string[];
+                                        /** @enum {string} */
+                                        languageMode?: "any" | "specific";
+                                        languages?: string[];
+                                        allowCustomLanguage?: boolean;
                                     };
                                     dueAt: string | null;
                                     deadlineExtended: boolean;
@@ -4100,10 +4108,14 @@ export interface operations {
                         example: string;
                         interaction?: {
                             /** @enum {string} */
-                            type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                            type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                             question?: string;
                             options?: string[];
                             answerKey?: string[];
+                            /** @enum {string} */
+                            languageMode?: "any" | "specific";
+                            languages?: string[];
+                            allowCustomLanguage?: boolean;
                         };
                         dueAt?: string | null;
                         maxPoints: number;
@@ -4144,10 +4156,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;
@@ -4183,10 +4199,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;
@@ -4262,10 +4282,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;
@@ -4301,10 +4325,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;
@@ -4405,10 +4433,14 @@ export interface operations {
                         example: string;
                         interaction?: {
                             /** @enum {string} */
-                            type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                            type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                             question?: string;
                             options?: string[];
                             answerKey?: string[];
+                            /** @enum {string} */
+                            languageMode?: "any" | "specific";
+                            languages?: string[];
+                            allowCustomLanguage?: boolean;
                         };
                         dueAt?: string | null;
                         maxPoints: number;
@@ -4451,10 +4483,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;
@@ -4490,10 +4526,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;
@@ -4575,10 +4615,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;
@@ -4614,10 +4658,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;
@@ -4701,10 +4749,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;
@@ -4740,10 +4792,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;
@@ -4823,10 +4879,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;
@@ -4862,10 +4922,14 @@ export interface operations {
                                 example: string;
                                 interaction?: {
                                     /** @enum {string} */
-                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence";
+                                    type: "written" | "short_text" | "single_choice" | "multiple_choice" | "true_false" | "fill_blank" | "confidence" | "code";
                                     question?: string;
                                     options?: string[];
                                     answerKey?: string[];
+                                    /** @enum {string} */
+                                    languageMode?: "any" | "specific";
+                                    languages?: string[];
+                                    allowCustomLanguage?: boolean;
                                 };
                                 dueAt: string | null;
                                 deadlineExtended: boolean;

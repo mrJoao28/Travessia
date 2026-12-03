@@ -7,7 +7,7 @@ import { MissionSupportsEditor } from "./live-strategies";
 import { SupportGenerator } from "./support-generator";
 import { GroupManager } from "./group-manager";
 import { ActivityInteractionEditor } from "./activity-interaction-editor";
-import { defaultInteraction, interactionLabels, type ActivityInteraction } from "../lib/activity-interactions";
+import { defaultInteraction, interactionLabels, interactionSummary, type ActivityInteraction } from "../lib/activity-interactions";
 import { TeacherNeedsNotice } from "./teacher-needs-notice";
 import { OperationStatus } from "./operation-status";
 import {
@@ -175,6 +175,11 @@ export function LiveEditor({
         const answerField = document.getElementById(`live-interaction-answer-key-${stepKeys[index]}`) as HTMLTextAreaElement | null;
         answerField?.setCustomValidity(blankCount < 1 || blankCount > 5 || (interaction.answerKey?.length ?? 0) !== blankCount
           ? "Use espaços numerados em sequência (até cinco) e informe uma resposta para cada um." : "");
+      }
+      if (interaction.type === "code") {
+        const languageMode = document.getElementById(`live-interaction-${stepKeys[index]}-language-mode`) as HTMLSelectElement | null;
+        languageMode?.setCustomValidity(interaction.languageMode === "any" || interaction.languages?.length
+          ? "" : "Selecione ao menos uma linguagem ou permita qualquer linguagem.");
       }
     }
     const selector = onlyStage === undefined ? 'input, textarea, select' : `[data-editor-stage="${onlyStage}"] input, [data-editor-stage="${onlyStage}"] textarea, [data-editor-stage="${onlyStage}"] select`;
@@ -661,6 +666,7 @@ export function LiveEditor({
                   <p>{step.instructions}</p>
                   <p>Exemplo: {step.example}</p>
                   <p><strong>Resposta do aluno:</strong> {interactionLabels[step.interaction?.type ?? "written"]}</p>
+                  <p className="interaction-summary"><strong>Resumo apresentado ao aluno:</strong> {interactionSummary(step.interaction ?? defaultInteraction)}</p>
                   {step.interaction?.question && <p><strong>Pergunta:</strong> {step.interaction.question}</p>}
                   {!!step.interaction?.answerKey?.length && <p><strong>Resposta de referência (visível só ao professor):</strong> {step.interaction.answerKey.join(" · ")}</p>}
                   {step.dueAt && <p>Entrega da etapa: {new Date(step.dueAt).toLocaleString("pt-BR")}</p>}

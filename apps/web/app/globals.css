@@ -1238,6 +1238,39 @@ nav a:hover,
 .interaction-option-footer > .small { margin: 0; }
 .interaction-authoring h4 { margin: 0; }
 .interaction-authoring p { margin-block: 0.3rem; }
+.interaction-summary {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--primary);
+  border-inline-start-width: 0.35rem;
+  border-radius: 0.7rem;
+  background: var(--surface);
+  color: var(--text);
+}
+.interaction-summary p { margin: 0; }
+.interaction-summary strong { color: var(--primary); }
+.student-interaction { min-width: 0; }
+.student-interaction-summary { background: var(--sage); }
+.code-language-settings { margin-block: 0; }
+.code-language-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.4rem 0.8rem;
+}
+.code-language-list .check { min-height: 2.75rem; align-items: center; }
+.code-response { min-width: 0; }
+.code-response > p { margin: 0; }
+.code-input {
+  min-height: 18rem;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
 .interaction-key-list {
   display: grid;
   gap: 0.6rem;
