@@ -195,7 +195,7 @@ export async function proxyBackend(
       ...(materialMultipart ? { duplex: "half" as const } : {}),
       redirect: "manual",
       cache: "no-store",
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(materialMultipart ? 60_000 : 30_000),
     });
     if (upstream.status >= 300 && upstream.status < 400) {
       // Better Auth validates a password-reset token on this GET, then redirects
