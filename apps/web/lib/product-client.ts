@@ -120,6 +120,7 @@ export async function api<K extends keyof ApiOperations>(
                     : "Não foi possível concluir a operação. Confira os campos e tente novamente. Seu texto foi preservado.";
     throw new ApiError(response.status, code, message);
   }
+  if (!["GET", "HEAD"].includes(route.method)) pageCache.clear();
   return response.json() as Promise<ApiResponse<K>>;
 }
 export function errorMessage(error: unknown) {
