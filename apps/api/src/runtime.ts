@@ -74,8 +74,28 @@ export async function createApplication(db: PrismaClient, config: Config, provid
       res.status(200).set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
       res.flushHeaders?.();
       const unsubscribe = subscribeMaterial(versionId, res);
+      // The material worker runs in a separate process. Reconcile its persisted state
+      // while a viewer is connected, and emit only when the state actually changes.
+      let lastState = '';
+      let checking = false;
+      const check = async () => {
+        if (checking || res.writableEnded) return;
+        checking = true;
+        try {
+          const [sources, adaptations] = await Promise.all([
+            service.execute('materialSources', session.user.id, { id: activityId }, {}, { versionId }),
+            service.execute('materialAdaptations', session.user.id, { id: activityId }, {}, { versionId }),
+          ]);
+          const state = JSON.stringify([sources, adaptations]);
+          if (lastState && state !== lastState) res.write('event: material\\ndata: {}\\n\\n'.replaceAll('\\n', '\n'));
+          lastState = state;
+        } catch { res.end(); }
+        finally { checking = false; }
+      };
+      void check();
+      const reconciliation = setInterval(() => { void check(); }, 5000);
       const heartbeat = setInterval(() => { try { res.write(': heartbeat\n\n'); } catch {} }, 30000);
-      req.on('close', () => { clearInterval(heartbeat); unsubscribe(); });
+      req.on('close', () => { clearInterval(reconciliation); clearInterval(heartbeat); unsubscribe(); });
     } catch (error) { respondError(error, req, res); }
   });
   app.use((req: Request, res: Response, next: NextFunction) => {
