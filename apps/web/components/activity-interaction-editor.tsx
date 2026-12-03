@@ -3,6 +3,8 @@
 import { useId } from "react";
 import {
   type ActivityInteraction,
+  commonCodeLanguages,
+  interactionSummary,
   interactionLabels,
   interactionTypes,
 } from "../lib/activity-interactions";
@@ -37,6 +39,7 @@ export function ActivityInteractionEditor({
       ...(value.question ? { question: value.question } : {}),
       ...(nextOptions ? { options: nextOptions } : {}),
       answerKey: [],
+      ...(nextType === "code" ? { languageMode: "specific", languages: ["Python"], allowCustomLanguage: true } : {}),
     });
   }
 
@@ -75,6 +78,40 @@ export function ActivityInteractionEditor({
           {interactionTypes.map(item => <option value={item} key={item}>{interactionLabels[item]}</option>)}
         </select>
       </label>
+      <aside className="interaction-summary" aria-live="polite">
+        <strong>Resumo para o aluno</strong>
+        <p>{interactionSummary(value)}</p>
+      </aside>
+      {type === "code" && <fieldset className="interaction-options-editor code-language-settings">
+        <legend>Linguagens permitidas</legend>
+        <label htmlFor={`${id}-language-mode`}>Quais linguagens o aluno pode usar?
+          <select id={`${id}-language-mode`} value={value.languageMode ?? "specific"}
+            onChange={event => {
+              const languageMode = event.target.value as "any" | "specific";
+              update({ languageMode, ...(languageMode === "any" ? { languages: [] } : {}) });
+            }}>
+            <option value="specific">Somente as que eu selecionar</option>
+            <option value="any">Qualquer linguagem</option>
+          </select>
+        </label>
+        {value.languageMode !== "any" ? <>
+          <p className="small">Selecione uma ou mais linguagens disponíveis.</p>
+          <div className="code-language-list">
+            {commonCodeLanguages.map(language => <label className="check" key={language}>
+              <input type="checkbox" checked={(value.languages ?? []).includes(language)}
+                onChange={event => update({ languages: event.target.checked
+                  ? [...(value.languages ?? []), language]
+                  : (value.languages ?? []).filter(item => item !== language) })} />
+              {language}
+            </label>)}
+          </div>
+          <label className="check"><input type="checkbox" checked={value.allowCustomLanguage ?? false}
+            onChange={event => update({ allowCustomLanguage: event.target.checked })} />
+            Permitir que o aluno informe outra linguagem
+          </label>
+        </> : <p className="small">O aluno poderá informar qualquer linguagem no próprio formulário.</p>}
+        <p className="small">O código será armazenado como texto para revisão do professor. Ele não é executado nem corrigido automaticamente.</p>
+      </fieldset>}
       {type !== "written" && (
         <label htmlFor={`${id}-question`}>
           {type === "fill_blank" ? "Frase ou texto com espaços" : "Pergunta para o aluno"}
