@@ -139,7 +139,7 @@ export async function createApplication(db: PrismaClient, config: Config, provid
       const parsed = await readMultipart(req, PDF_UPLOAD_BODY_BYTES);
       const result = await service.execute('uploadMaterialSource', session.user.id, { id: activityId }, {
         versionId: parsed.fields.versionId ?? '', title: parsed.fields.title ?? '', downloadAllowed: parsed.fields.downloadAllowed === 'true',
-        requestKey: parsed.fields.requestKey ?? '', base64: parsed.file.toString('base64'),
+        requestKey: parsed.fields.requestKey ?? '', fileBytes: parsed.file,
       }, {});
       res.status(200).json(result);
     } catch (error) { respondError(error, req, res); }
