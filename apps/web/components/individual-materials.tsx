@@ -1,7 +1,7 @@
 "use client";
 import { PDF_MAX_BYTES, PDF_MAX_MB, PDF_MAX_PAGES } from "../lib/material-limits";
 import { useEffect, useRef, useState } from "react";
-import { api, pages, errorMessage, type ApiResponse, type ApiBody } from "../lib/product-client";
+import { api, pages, errorMessage, uploadMaterialSourceMultipart, type ApiResponse, type ApiBody } from "../lib/product-client";
 import { sortStudentsByName } from "../lib/student-sorting";
 import { materialProfiles, type MaterialSupport } from "../lib/material-profiles";
 import { materialSuggestions } from "../lib/material-suggestions";
@@ -56,18 +56,16 @@ export function IndividualMaterials({ missionId, versionId, classroomId, archive
       .then(([s,n,f,a])=>{ if(active){setStudents(sortStudentsByName(s));setShared(n);setSources(f.items);setAdaptations(a.items);} })
       .catch(reason=>{if(active)setError(errorMessage(reason));}).finally(()=>{if(active)setLoading(false);});
     return ()=>{active=false;};
-  },[missionId,versionId,classroomId,retry]);
+  },[missionId,versionId,classroomId,retry,studentId,showActivity]);
   const waiting = sources.some(s=>["queued","extracting"].includes(s.status)) || adaptations.some(a=>["queued","generating","rendering"].includes(a.status));
   useEffect(()=>{
     if(!waiting)return;
-    let cancelled=false; let timer: ReturnType<typeof setTimeout>;
-    const poll = async()=>{
-      try { const [s,a]=await Promise.all([api("materialSources",{params:{id:missionId},query:{versionId}}),api("materialAdaptations",{params:{id:missionId},query:{versionId}})]);
-        if(!cancelled){setSources(s.items);setAdaptations(a.items);setError("");}
-      } catch(reason){if(!cancelled)setError(errorMessage(reason));}
-      if(!cancelled)timer=setTimeout(()=>{void poll();},4000);
-    };
-    timer=setTimeout(()=>{void poll();},2000); return ()=>{cancelled=true;clearTimeout(timer);};
+    const events = new EventSource(`/api/v1/activities/${encodeURIComponent(missionId)}/material-events?versionId=${encodeURIComponent(versionId)}`);
+    // Refresh once on connection: the worker may finish before the SSE baseline.
+    events.onopen = () => setRetry(value => value + 1);
+    events.addEventListener("material", () => setRetry(value => value + 1));
+    events.onerror = () => events.close();
+    return () => events.close();
   },[waiting,missionId,versionId]);
   useEffect(()=>{
     if(!current || dirty)return;
@@ -93,9 +91,8 @@ export function IndividualMaterials({ missionId, versionId, classroomId, archive
     uploadKey.current=crypto.randomUUID();
     await operation(async()=>{
       if(!/\.pdf$/i.test(file.name) || file.size>PDF_MAX_BYTES || file.size<8)throw new Error(`Escolha um PDF de até ${PDF_MAX_MB} MB e ${PDF_MAX_PAGES} páginas, sem senha.`);
-      const bytes=new Uint8Array(await file.arrayBuffer()); if(new TextDecoder().decode(bytes.slice(0,5))!=="%PDF-")throw new Error("Esse arquivo não é um PDF válido.");
-      let binary="";for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
-      const result=await api("uploadMaterialSource",{params:{id:missionId},body:{versionId,title:file.name.slice(0,150),downloadAllowed,base64:btoa(binary),requestKey:uploadKey.current!}});
+      const header=new Uint8Array(await file.slice(0,5).arrayBuffer()); if(new TextDecoder().decode(header)!=="%PDF-")throw new Error("Esse arquivo não é um PDF válido.");
+      const result=await uploadMaterialSourceMultipart({missionId,versionId,title:file.name.slice(0,150),downloadAllowed,requestKey:uploadKey.current!,file});
       setSources(old=>[...old.filter(s=>s.id!==result.id),result]);setSelectedId('');setDocument([]);setSourceId(result.id);setStep(1);setReaderView('original');setApproved(false);onFileReceived?.();setPageNumbers([]);change();setMessage("Arquivo recebido. Aguarde a verificação e extração das páginas.");
     });
   }

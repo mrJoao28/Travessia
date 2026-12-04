@@ -19,10 +19,31 @@ import { fail, missing } from './errors.js';
 import { ProductService } from './product.service.js';
 import { budget, digest } from './rate-limit.js';
 import type { DraftProvider } from './ai.js';
-import { subscribeDraft } from './draft-events.js';
+import { subscribeDraft, subscribeMaterial } from './draft-events.js';
+
+
+async function readMultipart(req: Request, limit: number) {
+  const type = req.headers['content-type'] ?? '';
+  const boundary = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type)?.[1] ?? /boundary=(?:"([^"]+)"|([^;]+))/i.exec(type)?.[2];
+  if (!boundary) return fail(400, 'INVALID_MULTIPART', 'Envie um formulário multipart válido.');
+  const chunks: Buffer[] = []; let size = 0;
+  for await (const chunk of req) { const value = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk); size += value.length; if (size > limit) return fail(413, 'BODY_TOO_LARGE', 'Conteúdo muito grande.'); chunks.push(value); }
+  const body = Buffer.concat(chunks); const delimiter = Buffer.from(`--${boundary}`);
+  const fields: Record<string,string> = {}; let file: Buffer | null = null;
+  for (const part of body.toString('binary').split(delimiter.toString('binary'))) {
+    const start = part.indexOf('\r\n\r\n'); if (start < 0) continue;
+    const headers = part.slice(0,start); let value = part.slice(start+4);
+    if (value.endsWith('\r\n')) value = value.slice(0,-2);
+    const name = /name="([^"]+)"/i.exec(headers)?.[1]; if (!name) continue;
+    const filename = /filename="([^"]*)"/i.exec(headers)?.[1];
+    if (filename !== undefined) file = Buffer.from(value, 'binary'); else fields[name] = value;
+  }
+  if (!file) return fail(400, 'INVALID_MULTIPART', 'Anexe um PDF válido.');
+  return { fields, file };
+}
 
 function requestBodyLimit({ path, method }: Request) {
-  if (method === 'POST' && /^\/v1\/(?:missions|activities)\/[^/]+\/material-sources\/?$/.test(path)) return PDF_UPLOAD_BODY_BYTES;
+  if (method === 'POST' && /^\/v1\/(?:missions|activities)\/[^/]+\/material-sources(?:\/multipart)?\/?$/.test(path)) return PDF_UPLOAD_BODY_BYTES;
   if (method === 'PATCH' && /^\/v1\/(?:missions|activities)\/[^/]+\/material-adaptations\/[^/]+\/?$/.test(path)) return PDF_EDIT_BODY_BYTES;
   if (['POST', 'PATCH'].includes(method) && /^\/v1\/(?:missions|activities)\/[^/]+\/(?:strategy-plans(?:\/[^/]+)?|submissions)\/?$/.test(path)) return 2 * 1024 * 1024;
   return 64 * 1024;
@@ -42,11 +63,46 @@ export async function createApplication(db: PrismaClient, config: Config, provid
     res.status(status).json({ ...(payload && typeof payload === 'object' ? payload : { code: status === 400 ? 'INVALID_INPUT' : 'INTERNAL_ERROR', message: status === 400 ? 'Confira os campos informados.' : 'Não foi possível concluir a operação.' }), requestId: res.locals.requestId });
   }
   app.use(helmet());
+  express.get('/v1/activities/:id/material-events', async (req: Request, res: Response) => {
+    try {
+      const activityId = typeof req.params.id === 'string' ? req.params.id : req.params.id?.[0] ?? '';
+      const versionId = typeof req.query.versionId === 'string' ? req.query.versionId : '';
+      if (!versionId) return missing();
+      const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+      if (!session) return fail(401, 'UNAUTHENTICATED', 'Entre novamente para continuar.');
+      await service.execute('materialSources', session.user.id, { id: activityId }, {}, { versionId });
+      res.status(200).set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+      res.flushHeaders?.();
+      const unsubscribe = subscribeMaterial(versionId, res);
+      // The material worker runs in a separate process. Reconcile its persisted state
+      // while a viewer is connected, and emit only when the state actually changes.
+      let lastState = '';
+      let checking = false;
+      const check = async () => {
+        if (checking || res.writableEnded) return;
+        checking = true;
+        try {
+          const [sources, adaptations] = await Promise.all([
+            service.execute('materialSources', session.user.id, { id: activityId }, {}, { versionId }),
+            service.execute('materialAdaptations', session.user.id, { id: activityId }, {}, { versionId }),
+          ]);
+          const state = JSON.stringify([sources, adaptations]);
+          if (lastState && state !== lastState) res.write('event: material\\ndata: {}\\n\\n'.replaceAll('\\n', '\n'));
+          lastState = state;
+        } catch { res.end(); }
+        finally { checking = false; }
+      };
+      void check();
+      const reconciliation = setInterval(() => { void check(); }, 5000);
+      const heartbeat = setInterval(() => { try { res.write(': heartbeat\n\n'); } catch {} }, 30000);
+      req.on('close', () => { clearInterval(reconciliation); clearInterval(heartbeat); unsubscribe(); });
+    } catch (error) { respondError(error, req, res); }
+  });
   app.use((req: Request, res: Response, next: NextFunction) => {
     res.locals.requestId = randomUUID(); res.setHeader('X-Request-Id', res.locals.requestId); res.setHeader('Cache-Control', 'no-store');
     try {
       if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers.origin !== config.origin) fail(403, 'INVALID_ORIGIN', 'Origem não autorizada.');
-      if (!['GET', 'HEAD', 'OPTIONS', 'DELETE'].includes(req.method) && !req.is('application/json')) fail(415, 'JSON_REQUIRED', 'Envie dados em JSON.');
+      if (!['GET', 'HEAD', 'OPTIONS', 'DELETE'].includes(req.method) && !req.is('application/json') && !(/^\/v1\/activities\/[^/]+\/material-sources\/multipart\/?$/.test(req.path) && req.is('multipart/form-data'))) fail(415, 'JSON_REQUIRED', 'Envie dados em JSON.');
       const limit = requestBodyLimit(req);
       if (Number(req.headers['content-length'] ?? 0) > limit) fail(413, 'BODY_TOO_LARGE', 'Conteúdo muito grande.');
       // The auth handler consumes the raw stream. Require a bounded length there;
@@ -74,6 +130,20 @@ export async function createApplication(db: PrismaClient, config: Config, provid
       await toNodeHandler(auth)(req, res);
     } catch (error) { respondError(error, req, res); }
   });
+  express.post('/v1/activities/:id/material-sources/multipart', async (req: Request, res: Response) => {
+    try {
+      if (req.headers.origin !== config.origin) return fail(403, 'INVALID_ORIGIN', 'Origem não autorizada.');
+      const activityId = typeof req.params.id === 'string' ? req.params.id : req.params.id?.[0] ?? '';
+      const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+      if (!session) return fail(401, 'UNAUTHENTICATED', 'Entre novamente para continuar.');
+      const parsed = await readMultipart(req, PDF_UPLOAD_BODY_BYTES);
+      const result = await service.execute('uploadMaterialSource', session.user.id, { id: activityId }, {
+        versionId: parsed.fields.versionId ?? '', title: parsed.fields.title ?? '', downloadAllowed: parsed.fields.downloadAllowed === 'true',
+        requestKey: parsed.fields.requestKey ?? '', fileBytes: parsed.file,
+      }, {});
+      res.status(200).json(result);
+    } catch (error) { respondError(error, req, res); }
+  });
   express.get('/v1/submissions/:id/events', async (req: Request, res: Response) => {
     try {
       const submissionId = typeof req.params.id === 'string' ? req.params.id : req.params.id?.[0] ?? '';
@@ -88,7 +158,7 @@ export async function createApplication(db: PrismaClient, config: Config, provid
       });
       res.flushHeaders?.();
       const unsubscribe = subscribeDraft(submissionId, res);
-      const heartbeat = setInterval(() => { try { res.write(': heartbeat\\n\\n'); } catch {} }, 30000);
+      const heartbeat = setInterval(() => { try { res.write(': heartbeat\n\n'); } catch {} }, 30000);
       req.on('close', () => { clearInterval(heartbeat); unsubscribe(); });
     } catch (error) { respondError(error, req, res); }
   });

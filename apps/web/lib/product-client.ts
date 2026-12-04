@@ -120,6 +120,7 @@ export async function api<K extends keyof ApiOperations>(
                     : "Não foi possível concluir a operação. Confira os campos e tente novamente. Seu texto foi preservado.";
     throw new ApiError(response.status, code, message);
   }
+  if (!["GET", "HEAD"].includes(route.method)) pageCache.clear();
   return response.json() as Promise<ApiResponse<K>>;
 }
 export function errorMessage(error: unknown) {
@@ -128,19 +129,56 @@ export function errorMessage(error: unknown) {
     : "Não foi possível concluir a operação.";
 }
 
+const pageCache = new Map<string, { expiresAt: number; promise: Promise<unknown[]> }>();
 export async function pages<
   K extends "classrooms" | "missions" | "submissions" | "barriers" | "members" | "invitations" | "strategyRecipients" | "sharedLearningNeeds",
 >(operation: K, id?: string, query?: ApiOperations[K]["query"]) {
-  const items: Array<ApiResponse<K>["items"][number]> = [];
-  let cursor: string | undefined;
-  for (let page = 0; page < 100; page++) {
-    const params = (id ? { id } : {}) as ApiOperations[K]["params"];
-    const response = await api(operation, { params, cursor, query });
-    items.push(...(response.items as Array<ApiResponse<K>["items"][number]>));
-    if (!response.nextCursor) return items as ApiResponse<K>["items"];
-    if (cursor === response.nextCursor)
-      throw new Error("Não foi possível carregar a próxima página.");
-    cursor = response.nextCursor;
+  const cacheKey = JSON.stringify([operation, id ?? "", query ?? {}]);
+  const cached = pageCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.promise as Promise<ApiResponse<K>["items"]>;
+  const promise = (async () => {
+    const items: Array<ApiResponse<K>["items"][number]> = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 100; page++) {
+      const params = (id ? { id } : {}) as ApiOperations[K]["params"];
+      const response = await api(operation, { params, cursor, query });
+      items.push(...(response.items as Array<ApiResponse<K>["items"][number]>));
+      if (!response.nextCursor) return items as ApiResponse<K>["items"];
+      if (cursor === response.nextCursor) throw new Error("Não foi possível carregar a próxima página.");
+      cursor = response.nextCursor;
+    }
+    throw new Error("A lista excede o limite desta visualização.");
+  })();
+  pageCache.set(cacheKey, { expiresAt: Date.now() + 1500, promise: promise as Promise<unknown[]> });
+  try { return await promise; } catch (error) { pageCache.delete(cacheKey); throw error; }
+}
+
+export async function uploadMaterialSourceMultipart(input: { missionId: string; versionId: string; title: string; downloadAllowed: boolean; requestKey: string; file: File }): Promise<ApiResponse<"uploadMaterialSource">> {
+  const form = new FormData();
+  form.set("versionId", input.versionId); form.set("title", input.title);
+  form.set("downloadAllowed", String(input.downloadAllowed)); form.set("requestKey", input.requestKey);
+  form.set("file", input.file, input.file.name);
+  const fallback = async () => {
+    const bytes = new Uint8Array(await input.file.arrayBuffer());
+    let binary = ""; for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
+    return api("uploadMaterialSource", { params: { id: input.missionId }, body: {
+      versionId: input.versionId, title: input.title, downloadAllowed: input.downloadAllowed,
+      base64: btoa(binary), requestKey: input.requestKey,
+    } });
+  };
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1/activities/${encodeURIComponent(input.missionId)}/material-sources/multipart`, {
+      method: "POST", credentials: "same-origin", cache: "no-store", body: form,
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch {
+    throw new ApiError(503, "NETWORK_ERROR", "Não foi possível enviar o PDF. Tente novamente.");
   }
-  throw new Error("A lista excede o limite desta visualização.");
+  if (!response.ok && [404, 405, 415].includes(response.status)) return fallback();
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { message?: string } | null;
+    throw new ApiError(response.status, "UPLOAD_FAILED", payload?.message ?? "Não foi possível enviar o PDF.");
+  }
+  return response.json() as Promise<ApiResponse<"uploadMaterialSource">>;
 }
