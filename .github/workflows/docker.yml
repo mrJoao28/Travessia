@@ -21,6 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
       - name: Preparar configuração efêmera sem credenciais pessoais
         run: |
           node scripts/docker-setup.mjs

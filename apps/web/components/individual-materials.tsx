@@ -61,6 +61,8 @@ export function IndividualMaterials({ missionId, versionId, classroomId, archive
   useEffect(()=>{
     if(!waiting)return;
     const events = new EventSource(`/api/v1/activities/${encodeURIComponent(missionId)}/material-events?versionId=${encodeURIComponent(versionId)}`);
+    // Refresh once on connection: the worker may finish before the SSE baseline.
+    events.onopen = () => setRetry(value => value + 1);
     events.addEventListener("material", () => setRetry(value => value + 1));
     events.onerror = () => events.close();
     return () => events.close();

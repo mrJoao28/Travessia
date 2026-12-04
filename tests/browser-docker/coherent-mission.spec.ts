@@ -51,7 +51,7 @@ test('fluxo completo real: cadastro, turma, atividade, PDF/voz, adaptação indi
   const missionId=new URL(teacher.url()).pathname.split('/')[3];
   let mission=await teacher.request.get(`/api/v1/activities/${missionId}`).then(r=>r.json());const versionId=mission.draftVersion.id;
   await teacher.getByLabel('Destinatário da adaptação',{exact:true}).selectOption(studentId);
-  await expect(teacher.getByText(/Arquivo verificado · 1 página/)).toBeVisible({timeout:90000});
+  await expect(teacher.getByText(/Arquivo verificado · 1 página/)).toBeVisible({timeout:45000});
   await expect(teacher.getByRole('checkbox',{name:/texto ampliado/i})).toBeChecked();
   await expect(teacher.getByRole('checkbox',{name:/Organizar em passos curtos/})).toHaveCount(0);
   await teacher.getByRole('checkbox',{name:/^Audiodescrição/}).check();
