@@ -1,4 +1,5 @@
 name: Deploy production
+# A production-branch push starts this workflow; workflow_dispatch remains the manual fallback.
 on:
   push:
     branches: [prod]
