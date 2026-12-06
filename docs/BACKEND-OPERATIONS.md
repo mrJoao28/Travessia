@@ -30,7 +30,7 @@ npm run build
 
 ## Configuração privada
 
-Use `.env.docker.example` como referência e `npm run docker:setup` para criar `.env.docker`. O arquivo real é ignorado pelo Git. Senhas, URLs privadas, segredos de Better Auth e chave IA não devem ser versionados, passados em argumentos de shell ou copiados para logs.
+Use `.env.docker.example` como referência e `npm run docker:setup` para criar `.env.docker`. O arquivo real é ignorado pelo Git. Senhas, URLs privadas, segredos de Better Auth e chave Gemini não devem ser versionados, passados em argumentos de shell ou copiados para logs.
 
 Em produção, o arquivo `.env.docker` fica somente no servidor. GitHub Actions acessa o servidor com `DEPLOY_HOST`, `DEPLOY_USER` e `DEPLOY_SSH_KEY`; `DEPLOY_PATH` é opcional. Os valores são configurados nos secrets do repositório, não neste arquivo.
 

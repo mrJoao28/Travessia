@@ -8,15 +8,15 @@ Execução local em Windows, Chromium via Playwright, 28/10/2026 (America/Manaus
 - `npm run check`: passou (verificação de tokens/contrato inicial, typecheck dos workspaces, seis testes do kernel de acesso). Esses seis testes não comprovam proteção HTTP.
 - `npm run build`: **passou após integrar o backend**, para API implementada e Next.js, com Node 24. Build não exige credenciais nem cria banco/seed.
 - `node --test apps/web/tests/proxy.test.mjs`: quatro testes passaram, cobrindo cookies separados, método/corpo/Origin, negação de origem inválida, tamanho, destino fixo, ausência de cache, recusa de redirecionamentos e de cookies com Domain. São testes do transporte com upstream controlado.
-- `FRONTEND_PROXY_SOURCE=... npm run test:api`: **12 cenários HTTP passaram na worktree integrada**, com PostgreSQL, migrations, seed, Better Auth e função de proxy reais. Inclui isolamento A/B, outros docentes, vínculo revogado, sessão inválida/expirada, convites, relatos privados, concorrência e publicação. O provedor IA é fake apenas nos cenários unitários/integrados de geração dessa suíte; não representa chamada ao Google.
-- Playwright: **36 testes passaram em execução completa** após corrigir o transbordamento a 320px com texto a 200% e sincronizar o foco de revisão após a renderização. Inclui formulários com transporte controlado para conflito de entrega, revisão/publicação, IA indisponível e convite/revogação. Os testes com transporte controlado comprovam estados de interface, não persistência real.
+- `FRONTEND_PROXY_SOURCE=... npm run test:api`: **12 cenários HTTP passaram na worktree integrada**, com PostgreSQL, migrations, seed, Better Auth e função de proxy reais. Inclui isolamento A/B, outros docentes, vínculo revogado, sessão inválida/expirada, convites, relatos privados, concorrência e publicação. O provedor Gemini é fake apenas nos cenários unitários/integrados de geração dessa suíte; não representa chamada ao Google.
+- Playwright: **36 testes passaram em execução completa** após corrigir o transbordamento a 320px com texto a 200% e sincronizar o foco de revisão após a renderização. Inclui formulários com transporte controlado para conflito de entrega, revisão/publicação, Gemini indisponível e convite/revogação. Os testes com transporte controlado comprovam estados de interface, não persistência real.
 - Axe: nenhuma violação encontrada nas 12 rotas testadas, incluindo login, estados sem API e prévias de aluno/docente. Preferências, reflow a 320px com texto a 200%, foco do skip link, Escape no controle de leitura, ordenação por teclado e recuperação de formulário cobertos por testes de navegador.
 - Regressão adicional: links de leitura voltam a abrir o controle após Escape, mesmo quando o fragmento da URL já é `#preferencias`. Teste de teclado/persistência/reabertura e novo build Next.js passaram após a correção.
 - Capturas desktop (1586×991) e mobile (320×800) geradas em `test-results/reference-desktop.png` e `reference-mobile.png` (artefatos ignorados pelo Git). A imagem aprovada foi aberta antes da implementação e as capturas foram inspecionadas visualmente. Ajustados alinhamento vertical, proporção do cartão principal, sidebar, escala de títulos e composição dos apoios. Artes em SVG são provisórias e identificadas como tais; não correspondem à arte final.
 
 ## Limites desta evidência
 
-Os dados em `/previa/*` são fictícios e os controles não simulam salvamento. Os componentes reais usam o contrato implementado e seus DTOs oficiais. A integração local real passou conforme evidência abaixo; isso não comprova deploy, conta pessoal no Supabase ou chamada real de IA.
+Os dados em `/previa/*` são fictícios e os controles não simulam salvamento. Os componentes reais usam o contrato implementado e seus DTOs oficiais. A integração local real passou conforme evidência abaixo; isso não comprova deploy, conta pessoal no Supabase ou chamada real ao Gemini.
 
 Não foram realizados testes com NVDA/VoiceOver nem validação com estudantes/docentes. A inspeção de árvore acessível e os testes de teclado automatizados não substituem uso de leitor de tela. Cores do sistema, movimento reduzido e espaçamento de texto foram exercitados automaticamente no leitor da prévia. Zoom real a 400% e teclado em todos os estados reais ainda devem ser registrados. O alvo é WCAG 2.2 AA com COGA suplementar; não se afirma conformidade completa pelo axe.
 
@@ -34,7 +34,7 @@ Confirmados: login pela interface; preferências salvas na conta e mantidas apó
 
 O teste revelou que a navegação preservava indevidamente o primeiro contexto da turma. Corrigido: páginas recebem a turma solicitada dos searchParams, filtram somente vínculos da API e remontam o espaço ao mudar contexto/rota. O roteiro completo passou após essa correção. O teste está incluído no CI, junto à verificação de drift do adaptador web.
 
-Isso não valida Vercel, conta pessoal ou chamada real de IA. IA permaneceu desativada; nenhuma geração bem-sucedida foi simulada nesse roteiro.
+Isso não valida Vercel, conta pessoal ou chamada real ao Gemini. Gemini permaneceu desativado; nenhuma geração bem-sucedida foi simulada nesse roteiro.
 
 ## Dependências observadas após integrar backend
 

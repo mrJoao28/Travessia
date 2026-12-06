@@ -353,7 +353,7 @@ test("editor salva versão, exige revisão e publica somente a versão confirmad
 });
 test("rascunho de correção com IA exige autorização e validação docente antes de publicar", async ({ page }) => {
   await fixture(page, "teacher");
-  const delivered = { ...submission, aiContentConsent: true, groupId: null, status: "submitted" as const, submittedAt: version.createdAt,
+  const delivered = { ...submission, groupId: null, status: "submitted" as const, submittedAt: version.createdAt,
     content: "Resposta fictícia para comparar as alternativas.", gradingSteps: [{ id: "step-one", title: "Compreender o problema", dueAt: null,
       baseDueAt: null, deadlineExtended: false, completedAt: null, late: false, maxPoints: 10 }], feedback: [] };
   let generatedBody: unknown, publishedBody: unknown;
@@ -372,7 +372,7 @@ test("rascunho de correção com IA exige autorização e validação docente an
   await page.getByText("Preparar correção e feedback com IA (opcional)", { exact: true }).click();
   const generate = page.getByRole("button", { name: "Gerar sugestão de correção e feedback", exact: true });
   await expect(generate).toBeDisabled();
-  await page.getByRole("checkbox", { name: /Revisei a resposta e autorizo enviar seu texto à IA/ }).check();
+  await page.getByRole("checkbox", { name: /Revisei a resposta e autorizo enviar seu texto ao Gemini/ }).check();
   await generate.click();
   await expect(page.getByLabel("Correção comentada")).toHaveValue("Explique como o segundo critério influencia sua escolha.");
   await expect(page.getByLabel("Nota do aluno")).toHaveValue("8");

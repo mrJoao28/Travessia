@@ -11,7 +11,7 @@ Revisão realizada em 28/10/2026 de `apps/api/src/contracts.ts`, `runtime.ts`, `
 - Navegador: `/api/auth/sign-in/email`, `/api/auth/sign-up/email`, `/api/auth/get-session`, `/api/auth/sign-out`; produto em `/api/v1/*` encaminhado para `/v1/*`.
 - Proxy preserva Cookie, Origin, método, JSON, headers de concorrência e cada Set-Cookie separadamente. Sem cache. Não aceita redirecionamento do upstream ou cookies com Domain; backend emite cookies host-only no path `/`.
 - Mutações exigem JSON e Origin correspondente; autorização e vínculo continuam obrigatórios no backend. Proxy não concede acesso.
-- Cadastro e login pelo navegador, na API da plataforma. Sem email real de recuperação, uploads ou chamada IA pelo navegador.
+- Cadastro e login pelo navegador, na API da plataforma. Sem email real de recuperação, uploads ou chamada Gemini pelo navegador.
 
 ## Pontos para verificar juntos
 

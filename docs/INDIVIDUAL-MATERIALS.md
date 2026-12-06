@@ -19,13 +19,13 @@ A pesquisa dirigida e suas limitações constam de REFERENCES.md. Confirme neces
 - Narração local Piper pt-BR/faber, MP3 mono de 64kbps via FFmpeg, controles de reprodução sem autoplay e texto completo como transcrição. Não se envia o texto a outro serviço de voz. Professor ouve e confere a pronúncia antes de liberar.
 - Fila durável no PostgreSQL, reserva transacional e estados consultáveis. A tela solicita exportação automática pelo worker. Descrições ausentes ficam em rascunho editável. O prazo de abandono é de 8 minutos sem renovar o processamento da extração ou geração, e de 20 minutos na renderização; não há repetição automática de chamadas externas. Reiniciar containers preserva a fila e o volume. Falha de renderização preserva texto editável para nova tentativa local.
 
-## Economia IA
+## Economia Gemini
 
-Formatação, tamanho, espaçamento, cores, extração/OCR, PDF e voz são locais. IA só participa quando o docente escolhe reorganização textual, explicação de termos ou descrição visual e autoriza o conteúdo. Recebe objetivos, apoios concretos e páginas selecionadas; não recebe campos de identidade, diagnóstico, deficiência, entregas ou preferências privadas do aluno. O professor deve conferir que o próprio documento não contenha dados pessoais/confidenciais antes de autorizar; não há promessa de anonimização automática.
+Formatação, tamanho, espaçamento, cores, extração/OCR, PDF e voz são locais. Gemini só participa quando o docente escolhe reorganização textual, explicação de termos ou descrição visual e autoriza o conteúdo. Recebe objetivos, apoios concretos e páginas selecionadas; não recebe campos de identidade, diagnóstico, deficiência, entregas ou preferências privadas do aluno. O professor deve conferir que o próprio documento não contenha dados pessoais/confidenciais antes de autorizar; não há promessa de anonimização automática.
 
-Descrição visual envia imagens reais das páginas selecionadas, até 4 imagens/2 MiB cada, em vez de inventar detalhes a partir do texto. A chamada usa a API de chat da Together AI com JSON estruturado, no máximo 16384 tokens de saída por lote e sem retries automáticos. Resposta incompleta é rejeitada; não se publica conteúdo cortado. O modelo vem de `TOGETHER_MODEL`; nenhuma troca silenciosa de modelo é permitida.
+Descrição visual envia imagens reais das páginas selecionadas, até 4 imagens/2 MiB cada, em vez de inventar detalhes a partir do texto. A chamada usa JSON estruturado, no máximo 16384 tokens de saída por lote e 45 segundos, sem retries. Resposta incompleta é rejeitada; não se publica conteúdo cortado. Gemini 2.5 Flash/Flash-Lite recebem thinkingBudget=0; outros modelos mantêm sua configuração compatível. Modelo vem de GEMINI_MODEL; nenhuma troca silenciosa de modelo.
 
-Hash deduplica upload na mesma versão. Solicitações idempotentes reutilizam a preparação para o mesmo original, versão, destinatário e apoios; nunca compartilham automaticamente arquivos entre alunos. Revisar texto ou gerar PDF/voz não chama IA. Uma geração pendente por docente, com consumo de tokens informado pelo provedor. Não se promete custo zero ou execução externa exatamente uma vez: uma interrupção pode ter ocorrido após cobrança do provedor.
+Hash deduplica upload na mesma versão. Solicitações idempotentes reutilizam a preparação para o mesmo original, versão, destinatário e apoios; nunca compartilham automaticamente arquivos entre alunos. Revisar texto ou gerar PDF/voz não chama Gemini. Uma geração pendente por docente, com consumo de tokens informado pelo provedor. Não se promete custo zero ou execução externa exatamente uma vez: uma interrupção pode ter ocorrido após cobrança do provedor.
 
 ## Arquivos, retenção e permissões
 
@@ -39,7 +39,7 @@ No Docker: comandos habituais `npm run docker:up` e `npm run docker:logs`. A mig
 
 Fora do Docker: instalar Python/venv com `apps/api/material-tools/requirements.txt`, Poppler, Tesseract + idioma por, Chromium e FFmpeg; baixar a voz pela rotina de build e configurar as variáveis de `.env.example`. Depois `npm run build --workspace @travessia/api` e `node apps/api/dist/material-worker-cli.js`, com o mesmo banco e MATERIAL_STORAGE_DIR da API. No Windows, preferir o Compose Linux para manter os binários consistentes.
 
-IA usa `AI_ENABLED`, `TOGETHER_API_KEY` e `TOGETHER_MODEL`, além das aprovações exigidas pela aplicação. A chave fica somente no backend/worker. Ativar IA não publica rascunhos. O serviço externo faturável desta funcionalidade é a Together AI; CPU, RAM, disco e backups consomem a infraestrutura existente e devem ser dimensionados.
+Gemini usa AI_ENABLED/GEMINI_API_KEY/GEMINI_MODEL e as aprovações já exigidas pela aplicação. Chave só no backend/worker, nunca no frontend. Ativar IA não publica rascunhos. O único serviço externo faturável desta funcionalidade é o Gemini; CPU, RAM, disco e backups consomem a infraestrutura existente e devem ser dimensionados.
 
 ## Licenças e fontes técnicas
 
@@ -47,23 +47,23 @@ IA usa `AI_ENABLED`, `TOGETHER_API_KEY` e `TOGETHER_MODEL`, além das aprovaçõ
 - Tesseract Apache-2.0: https://github.com/tesseract-ocr/tesseract; Poppler GPL: https://poppler.freedesktop.org/.
 - Piper GPL-3.0: https://github.com/OHF-Voice/piper1-gpl; requisitos ficam fixados por versão. Redistribuição de imagens deve cumprir as licenças e oferta de fontes correspondentes.
 - Voz fixada no commit 49a0d23f04e055f1766e5ad15ea2d121a90fa17a, modelo pt_BR-faber-medium, SHA-256 verificado no build. O MODEL_CARD identifica dataset CC0 e origem de fine-tuning: https://huggingface.co/rhasspy/piper-voices/blob/49a0d23f04e055f1766e5ad15ea2d121a90fa17a/pt/pt_BR/faber/medium/MODEL_CARD. O cartão acompanha a imagem em /opt/voices; não generalizar essa licença a qualquer outra voz.
-- Playwright PDF: https://playwright.dev/docs/api/class-page#page-pdf; Together AI: https://docs.together.ai/docs/introduction.
+- Playwright PDF: https://playwright.dev/docs/api/class-page#page-pdf; Gemini thinking: https://ai.google.dev/gemini-api/docs/thinking; visão em documentos: https://ai.google.dev/gemini-api/docs/document-processing.
 
 ## Verificação
 
-Testes HTTP usam autenticação/PG reais e provedores/processadores controlados para verificar permissões A/B, revisão, revogação, idempotência e minimização. O smoke Docker adicional exercita extração, PDF, voz local e persistência reais com IA desligado. Testes de interface distinguem respostas controladas de integrações reais. Testar uma chamada IA real requer credencial aprovada; testes controlados não comprovam qualidade pedagógica ou a descrição correta de documentos arbitrários. Não há validação com estudantes ou leitor de tela humano nesta implementação.
+Testes HTTP usam autenticação/PG reais e provedores/processadores controlados para verificar permissões A/B, revisão, revogação, idempotência e minimização. O smoke Docker adicional exercita extração, PDF, voz local e persistência reais com Gemini desligado. Testes de interface distinguem respostas controladas de integrações reais. Testar uma chamada Gemini real requer credencial aprovada; testes controlados não comprovam qualidade pedagógica ou a descrição correta de documentos arbitrários. Não há validação com estudantes ou leitor de tela humano nesta implementação.
 
-### Diagnóstico IA e revisão por página
+### Diagnóstico Gemini e revisão por página
 
 Em um checkout com dependências instaladas, carregue a configuração privada e consulte a chave e o modelo:
 
 ```sh
-node --env-file=.env.docker --import tsx apps/api/src/ai-check.ts
+node --env-file=.env.docker --import tsx apps/api/src/gemini-check.ts
 ```
 
-Acrescente `--smoke` ao final para chamar os três adaptadores reais com material fictício. Essa opção usa a cota IA do projeto. Ela verifica formato da atividade, estratégia de apoio e descrição de uma página com imagem, além da preservação do texto original. O comando imprime apenas resultados e categorias de erro. Use as prévias para avaliar manualmente fidelidade, números, clareza e adequação pedagógica.
+Acrescente `--smoke` ao final para chamar os três adaptadores reais com material fictício. Essa opção usa a cota Gemini do projeto. Ela verifica formato da atividade, estratégia de apoio e descrição de uma página com imagem, além da preservação do texto original. O comando imprime apenas resultados e categorias de erro. Use as prévias para avaliar manualmente fidelidade, números, clareza e adequação pedagógica.
 
-Em **Ajustar o texto da prévia**, cada página remete à imagem original. Páginas extraídas por OCR pedem conferência de fórmulas, números e tabelas. Para rascunhos preparados com IA, **Refazer página com IA** salva o trabalho atual e enfileira somente a página confirmada. As demais páginas são preservadas. Na descrição exclusivamente visual, apenas a descrição muda. Depois, gere novamente a prévia e revise antes de disponibilizar.
+Em **Ajustar o texto da prévia**, cada página remete à imagem original. Páginas extraídas por OCR pedem conferência de fórmulas, números e tabelas. Para rascunhos preparados com IA, **Refazer página com Gemini** salva o trabalho atual e enfileira somente a página confirmada. As demais páginas são preservadas. Na descrição exclusivamente visual, apenas a descrição muda. Depois, gere novamente a prévia e revise antes de disponibilizar.
 
 ## Backup e ensaio de restauração
 

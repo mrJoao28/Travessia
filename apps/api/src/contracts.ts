@@ -58,7 +58,7 @@ export const missionInput = z.strictObject({ title: short, description: text, ob
     dueAt: date.nullable().optional(), maxPoints: z.number().int().min(1).max(100) })).min(1).max(10),
   materials: z.array(z.strictObject({ title: short, text })).max(10) });
 export type MissionInput = z.infer<typeof missionInput>;
-const version = missionInput.extend({ id, missionId: id, source: z.enum(['manual', 'ai', 'demo_fixture']),
+const version = missionInput.extend({ id, missionId: id, source: z.enum(['manual', 'gemini', 'demo_fixture']),
   createdAt: date, dueAt: date.nullable(), workMode: z.enum(['individual', 'group', 'mixed']), studentsCanFormTeams: z.boolean(),
   steps: z.array(z.strictObject({ id, position: z.number().int(), title: short, instructions: text, example: text, interaction: activityInteraction.optional(),
     dueAt: date.nullable(), deadlineExtended: z.boolean(), maxPoints: z.number().int().min(0).max(100).nullable() })),
@@ -73,7 +73,7 @@ const stepScoreInput = z.strictObject({ stepId: id, points: z.number().int().min
 const feedbackDraft = z.strictObject({ content: z.string().trim().min(1).max(6000), scores: z.array(stepScoreInput).max(10) });
 const feedback = z.strictObject({ id, content: text, createdAt: date,
   scores: z.array(stepScore).nullable(), totalPoints: z.number().int().min(0).nullable() });
-const submission = z.strictObject({ id, versionId: id, userId: id, aiContentConsent: z.boolean().optional(), updatedById: id.nullable().optional(), updatedByName: z.string().nullable().optional(), groupId: id.nullable(), attempt: z.number().int().positive().optional(), revisionRequested: z.boolean().optional(), status: z.enum(['draft', 'partial', 'submitted', 'reviewed']),
+const submission = z.strictObject({ id, versionId: id, userId: id, updatedById: id.nullable().optional(), updatedByName: z.string().nullable().optional(), groupId: id.nullable(), attempt: z.number().int().positive().optional(), revisionRequested: z.boolean().optional(), status: z.enum(['draft', 'partial', 'submitted', 'reviewed']),
   content: z.string().max(12000), stepResponses: z.record(z.string(), z.string().max(12000)).optional(), stepRevisions: z.record(id, z.number().int().min(0)).optional(),
   validations: z.array(z.strictObject({ stepId: id, userId: id, userName: z.string().optional(), validatedAt: date, current: z.boolean() })).optional(), submittedStepIds: z.array(id).optional(), submittedStepAt: z.record(id, date).optional(), hasAudio: z.boolean().optional(), hasTextFile: z.boolean().optional(), completedStepIds: z.array(id), currentStepId: id, revision: z.number().int(),
   submittedAt: date.nullable(), updatedAt: date, gradingSteps: z.array(z.strictObject({ id, title: short, dueAt: date.nullable(), baseDueAt: date.nullable(), deadlineExtended: z.boolean(), completedAt: date.nullable(), late: z.boolean(), maxPoints: z.number().int().min(0).max(100).nullable() })), feedback: z.array(feedback) });
@@ -94,13 +94,12 @@ const teacherInput = z.strictObject({ teachings: z.array(teaching).max(20).super
   });
 }) });
 const academicProfile = z.strictObject({ id, name: z.string(), email: z.email(), emailVerified: z.boolean(),
-  aiContentConsent: z.boolean(),
   phone: z.string().nullable(), alternateEmail: z.string().nullable(),
   student: z.strictObject({ registration: z.string().nullable(), institution: z.string().nullable(),
     unit: z.string().nullable(), course: z.string().nullable(), period: z.string().nullable(), preferredWorkMode: z.enum(['individual', 'group', 'mixed']) }).nullable(),
   teacher: z.strictObject({ teachings: z.array(teaching) }).nullable() });
 export const profileInput = z.strictObject({ name: z.string().trim().min(1).max(150).optional(), phone: optionalText(30),
-  alternateEmail: z.email().max(150).nullable().optional(), aiContentConsent: z.boolean().optional(), student: studentInput.optional(), teacher: teacherInput.optional() });
+  alternateEmail: z.email().max(150).nullable().optional(), student: studentInput.optional(), teacher: teacherInput.optional() });
 
 export const needCode = z.enum(['image-description', 'transcript', 'clear-instructions', 'short-steps', 'worked-example', 'glossary', 'audio-response', 'text-file']);
 export const disabilityCode = z.enum(['visual', 'hearing', 'physical', 'intellectual', 'multiple', 'other', 'blindness', 'low-vision', 'color-vision', 'deafness', 'hard-of-hearing', 'autism', 'dyslexia', 'adhd']);
