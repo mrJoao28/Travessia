@@ -47,6 +47,18 @@ else
   echo ".env.docker preservado."
 fi
 
+# Mantém instalações existentes operacionais durante a troca do nome da opção de IA.
+# O valor é copiado localmente sem ser exibido; ambientes novos já usam apenas o nome atual.
+if ! grep -q '^AI_PUBLIC_USE_APPROVED=' .env.docker; then
+  legacy_approval=$(sed -n 's/^GEMINI_PUBLIC_USE_APPROVED=//p' .env.docker | tail -n 1)
+  if [[ "$legacy_approval" == "true" || "$legacy_approval" == "false" ]]; then
+    printf 'AI_PUBLIC_USE_APPROVED=%s\n' "$legacy_approval" >> .env.docker
+  else
+    printf 'AI_PUBLIC_USE_APPROVED=false\n' >> .env.docker
+  fi
+  unset legacy_approval
+fi
+
 if ! grep -q '^DEMO_MODE=false$' .env.docker || ! grep -q '^DEMO_ONLY=false$' .env.docker; then
   echo "Produção exige DEMO_MODE=false e DEMO_ONLY=false." >&2
   exit 1
