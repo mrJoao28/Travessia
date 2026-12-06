@@ -107,7 +107,7 @@ Esta seção diferencia a proposta do estado do código e das demonstrações. �
 | Preferências de leitura | Ajustar apresentação para cada pessoa | Preferências individuais e controles de leitura disponíveis; verificar cada tela e conteúdo |
 | Equipes | Organização por atividade e inclusão de colegas autorizada | Política de formação e gestão por atividade descrita na interface e segurança; remoção depende de ação docente |
 | Materiais | Processar material, oferecer leitura/áudio e alternativas | Worker de materiais implementado; documentos e saídas exigem revisão humana e verificação operacional |
-| IA no planejamento | Gerar sugestões estruturadas e revisáveis | Adaptador Gemini opcional no backend; disponibilidade real depende de configuração, elegibilidade do público e condições do provedor |
+| IA no planejamento | Gerar sugestões estruturadas e revisáveis | Adaptador IA opcional no backend; disponibilidade real depende de configuração, elegibilidade do público e condições do provedor |
 | Prévia de perfis | Demonstrar percursos sem afetar dados reais | Área `/previa` é uma simulação local com dados fictícios; não cria sessão, permissões nem chamadas reais de API |
 | Monitoria avançada | Apoio com permissões limitadas e propostas revisadas | Fluxo demonstrativo na prévia; não assumir como capacidade autenticada enquanto contrato e autorização do servidor não estiverem implementados |
 | Relatórios institucionais | Visão de adoção e resultados agregados | Fora do MVP; qualquer definição futura requer finalidade clara, minimização de dados e participação dos usuários |
@@ -186,7 +186,7 @@ Registrar achados, barreiras, mudanças realizadas e limitações. Não generali
 - A fonte pedagógica especializada indicada pelo usuário ainda precisa ser fornecida e analisada; não atribuir recomendações a uma fonte ausente.
 - Definir, antes de um piloto com dados reais, retenção por tipo de dado, suporte, recuperação de conta, exportação/exclusão e processo de incidentes.
 - Validar com usuários os percursos de aluno e professor, inclusive teclado, leitor de tela, zoom, reflow, conteúdo de atividades e documentos gerados.
-- Verificar os termos e a adequação da integração Gemini ao público e ao uso pretendido antes de ativá-la.
+- Verificar os termos e a adequação da integração IA ao público e ao uso pretendido antes de ativá-la.
 - Registrar o que foi testado em infraestrutura real e o que ainda é apenas teste automatizado ou simulação.
 
 ## Documentos relacionados

@@ -2,7 +2,7 @@
 
 ## Decisão
 
-Monorepo npm Workspaces; Node.js 24; frontend Next.js/React/TypeScript; API NestJS/TypeScript. Interface e API são aplicações separadas. API modular. Produção usa Docker Compose no servidor Mais Acesso, com Cloudflare na borda pública. A geração Gemini ocorre na requisição; o material-worker é um serviço separado para PDF/OCR/voz, não um worker de geração de IA.
+Monorepo npm Workspaces; Node.js 24; frontend Next.js/React/TypeScript; API NestJS/TypeScript. Interface e API são aplicações separadas. API modular. Produção usa Docker Compose no servidor Mais Acesso, com Cloudflare na borda pública. A geração IA ocorre na requisição; o material-worker é um serviço separado para PDF/OCR/voz, não um worker de geração de IA.
 
 ## Componentes atuais e previstos
 
@@ -14,8 +14,8 @@ Monorepo npm Workspaces; Node.js 24; frontend Next.js/React/TypeScript; API Nest
 | Better Auth + PostgreSQL | Login/logout/sessões testados | Cookies e credenciais; ver BACKEND-OPERATIONS.md |
 | Material worker | Serviço Docker implementado | PDF/OCR/voz no volume privado; ver INDIVIDUAL-MATERIALS.md |
 | Storage externo privado | Opcional; upload novo desativado | Objetos previamente verificados; não é necessário para a implantação base |
-| Geração Gemini limitada por requisição | Adaptador implementado; testes com provedor fake | Somente backend; sem publicação automática; timeout e quotas |
-| Gemini via @google/genai | Desativável; smoke real depende de credencial | Rascunhos revisados por professor |
+| Geração IA limitada por requisição | Adaptador implementado; testes com provedor fake | Somente backend; sem publicação automática; timeout e quotas |
+| IA via together-ai | Desativável; smoke real depende de credencial | Rascunhos revisados por professor |
 
 ## Modelo
 
@@ -27,9 +27,9 @@ Navegador → cookie de sessão → proxy de mesma origem → Better Auth/sessã
 
 Acesso de negócio ao banco passa pela API. Não presumir que consultas Prisma respeitam automaticamente RLS. Conexão de servidor com menor privilégio, schema de negócio não exposto à API pública de dados, filtros por turma/proprietário e autorização centralizada. Storage mantém políticas próprias e links temporários autorizados.
 
-## Gemini
+## IA
 
-Professor escolhe material permitido → API valida autorização/cota → registro persistido de geração → chamada Gemini aguardada, com timeout e saída limitados → validação de JSON/conteúdo → rascunho privado → revisão/publicação pelo professor. Nenhuma ferramenta de navegação, execução de código ou mutação de banco é entregue ao modelo. Arquivos são dados não confiáveis.
+Professor escolhe material permitido → API valida autorização/cota → registro persistido de geração → chamada IA aguardada, com timeout e saída limitados → validação de JSON/conteúdo → rascunho privado → revisão/publicação pelo professor. Nenhuma ferramenta de navegação, execução de código ou mutação de banco é entregue ao modelo. Arquivos são dados não confiáveis.
 
 Falhas da IA não bloqueiam atividades existentes. Geração é limitada à requisição, com estado persistido, controle de concorrência e sem publicação automática. Não há fila ou worker contínuo para IA. Uma tentativa externa repetida pode gerar cobrança.
 

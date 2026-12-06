@@ -104,7 +104,7 @@ export async function seedDemo(db: PrismaClient, config: Config, options: { rota
         if (!await tx.mission.findUnique({ where: { id: draftId } })) {
           await tx.mission.create({ data: { id: draftId, classroomId: c.id } });
           const draft = await createVersion(tx, draftId, { title: 'Rascunho de demonstração — revisar antes de publicar',
-            description: 'Exemplo preparado previamente, sem chamada ao Gemini.', objectives: ['Planejar uma solução inclusiva.'], criteria: ['Justificar as escolhas.'], dueAt,
+            description: 'Exemplo preparado previamente, sem chamada à IA.', objectives: ['Planejar uma solução inclusiva.'], criteria: ['Justificar as escolhas.'], dueAt,
             steps: [{ title: 'Planejar', instructions: 'Descreva uma proposta e revise os critérios.', example: 'Compare duas alternativas de acesso ao material.' , maxPoints: 10 }],
             materials: [{ title: 'Texto fictício para geração', text: 'Planejamento de projeto: objetivo, alternativas, implementação e revisão de resultados.' }] }, 'demo_fixture');
           await tx.mission.update({ where: { id: draftId }, data: { draftVersionId: draft.id } });

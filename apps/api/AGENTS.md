@@ -10,5 +10,5 @@ Aplicam-se as regras da raiz. Leia `docs/SECURITY.md`, `docs/API.md` e `docs/age
 - Não registrar payloads privados. Erros externos são genéricos; logs operacionais usam IDs de correlação sem conteúdo.
 - Exclusões e exportações precisam de autorização, trilha e estratégia para objetos no Storage.
 - Gerações usam referências e metadados mínimos, com autorização no momento da chamada; retries limitados e idempotência local. Sem worker permanente na Vercel.
-- Não afirmar execução exatamente uma vez da chamada externa Gemini. Registrar tentativas e não publicar resultados repetidos.
+- Não afirmar execução exatamente uma vez da chamada externa IA. Registrar tentativas e não publicar resultados repetidos.
 - Migrations pertencem ao backend. Mudanças de contrato e lockfile precisam ser coordenadas com o frontend.

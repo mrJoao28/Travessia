@@ -46,7 +46,7 @@ try:
                     layout_flags.append('imagem extensa com texto digital; o texto extraído pode não incluir o conteúdo da imagem')
                 image = path.parent / f'page-{i}.png'
                 subprocess.run(['pdftoppm', '-f', str(i), '-l', str(i), '-singlefile', '-scale-to', '1400', '-png', str(path), str(image.with_suffix(''))], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
-                # Remove only uniform outer margins for PDF reference images; keep full page for Gemini/OCR.
+                # Remove only uniform outer margins for PDF reference images; keep full page for IA/OCR.
                 with Image.open(image).convert('RGB') as rendered:
                     background = Image.new('RGB', rendered.size, rendered.getpixel((0, 0)))
                     bbox = ImageChops.difference(rendered, background).convert('L').point(lambda v: 255 if v > 0 else 0).getbbox()
