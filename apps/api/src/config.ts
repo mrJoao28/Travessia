@@ -44,7 +44,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
   const togetherApiKey = env.TOGETHER_API_KEY?.trim();
   const togetherModel = env.TOGETHER_MODEL?.trim();
   if (aiEnabled && (!togetherApiKey || !togetherModel)) throw new ConfigurationError(['TOGETHER_API_KEY', 'TOGETHER_MODEL'], 'Together não configurado.');
-  if (aiEnabled && !demo && env.AI_PUBLIC_USE_APPROVED !== 'true') throw new ConfigurationError(['AI_PUBLIC_USE_APPROVED'], 'Validar termos e público antes de ativar IA.');
+  if (aiEnabled && !demo && env.GEMINI_PUBLIC_USE_APPROVED !== 'true') throw new ConfigurationError(['GEMINI_PUBLIC_USE_APPROVED'], 'Validar termos e público antes de ativar IA.');
   const smtpHost = env.SMTP_HOST?.trim() ?? '';
   const smtpUser = env.SMTP_USER?.trim() ?? '';
   const smtpPassword = env.SMTP_PASSWORD ?? '';

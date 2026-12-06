@@ -17,7 +17,7 @@ Resposta à revisão frontend:
 1. OpenAPI e tipos gerados disponíveis nesta worktree. Tipos exportados por `@travessia/contracts/api`; frontend pode importar como `import type { operations, paths } from '@travessia/contracts/api'`. A API não altera `apps/web/lib/api.generated.ts`; o frontend pode regenerar seu cliente a partir do OpenAPI.
 2. Publicação corrigida: projeta campos didáticos antes de validar o schema strict. Teste HTTP de publicação e revisão executado.
 3. Entregas são por versionId; salvar exige expectedRevision e versão publicada atual. Rascunhos de atividade exigem expectedDraftVersionId. O frontend deve selecionar a entrega da versão publicada.
-4. Falha IA preserva o rascunho e revalida vínculo antes de gravar. Deduplicação é persistente; frontend não deve retentar automaticamente com nova chave.
+4. Falha Gemini preserva o rascunho e revalida vínculo antes de gravar. Deduplicação é persistente; frontend não deve retentar automaticamente com nova chave.
 5. Proxy frontend limita paths a `[a-zA-Z0-9_-]+`; IDs do seed foram adequados para hífens. Proxy já buffers o corpo em Uint8Array, permitindo Content-Length calculado por fetch, compatível com o handler auth limitado.
 
 Antes de integrar em produção, testar proxy, cookies, logout e expiração na URL publicada. A revisão de código e os testes HTTP locais não comprovam essa validação publicada.

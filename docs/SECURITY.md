@@ -2,7 +2,7 @@
 
 ## Estado
 
-O backend implementa Better Auth persistido, autorização por turma, validação de payload, convites transacionais, preferências privadas, compartilhamento explícito de barreiras e geração IA opcional. [BACKEND-OPERATIONS.md](BACKEND-OPERATIONS.md) registra controles, testes e limitações. A interface permanece independente até integração. Upload, backup/restore, retenção para piloto e validação publicada não são considerados concluídos por esta implementação.
+O backend implementa Better Auth persistido, autorização por turma, validação de payload, convites transacionais, preferências privadas, compartilhamento explícito de barreiras e geração Gemini opcional. [BACKEND-OPERATIONS.md](BACKEND-OPERATIONS.md) registra controles, testes e limitações. A interface permanece independente até integração. Upload, backup/restore, retenção para piloto e validação publicada não são considerados concluídos por esta implementação.
 
 ## Ameaças prioritárias
 
@@ -28,13 +28,13 @@ Redefinição de senha usa token Better Auth válido por uma hora, resposta gen�
 
 Segredos só no servidor, fora do Git e do bundle web. Produção usa HTTPS; separar ambientes; limitar corpo de requisição e consultas; validar entrada e saída; sanitizar conteúdo rico sem confiar em HTML retornado pelo modelo. Implementar CSP apropriada à implantação antes de usuários reais, sem quebrar a aplicação com política copiada. Limitar login, convites, uploads e gerações. Evitar tokens de sessão em localStorage.
 
-## IA
+## Gemini
 
-Acesso somente pelo backend/worker, com o SDK `together-ai` e modelo configurável por `TOGETHER_MODEL`. Material selecionado pelo professor, revisado para envio e limitado em tamanho. Não enviar nomes, emails, matrículas, diagnósticos ou relatos. Produções de estudantes somente podem ser enviadas no fluxo de rascunho de feedback quando o próprio estudante tiver registrado a autorização opcional; a recusa mantém a avaliação manual disponível. Remover identificadores não garante anonimização; priorizar conteúdo didático sem dados pessoais.
+Acesso somente pelo backend/worker, com @google/genai e modelo configurável. Material selecionado pelo professor, revisado para envio e limitado em tamanho. Não enviar nomes, emails, matrículas, diagnósticos, relatos ou entregas automaticamente. Remover identificadores não garante anonimização; priorizar conteúdo didático sem dados pessoais.
 
 O plano gratuito orienta não enviar informação pessoal/sensível/confidencial. Para conteúdo privado em produção, avaliar modalidade paga e condições contratuais: não uso para melhoria de produtos não significa retenção zero. Não fornecer acesso irrestrito a banco, rede ou ferramentas ao modelo. Validar JSON e conteúdo; output estruturado não garante correção pedagógica. Tratar prompt injection em arquivos como dado não confiável. Professor revisa antes de publicar; IA não decide nota final.
 
-Antes de ativar a integração, confirmar no contrato da Together AI as configurações de retenção, treinamento, região e eventual Zero Data Retention. A política pública do fornecedor declara que treinamento exige opt-in, mas isso não substitui DPA, configuração da conta, avaliação de transferência internacional ou as vedações aplicáveis a crianças e adolescentes. A interface principal deve funcionar com IA desativada.
+Os termos consultados da Gemini Developer API incluem restrição a API Clients direcionados ou provavelmente acessados por menores de 18 anos. Resolver a adequação da oferta e do público com o provedor antes de ativar uma integração para esse contexto. Não presumir que uma caixa de idade remove a restrição. A interface principal deve funcionar com IA desativada.
 
 ## Retenção e direitos
 
@@ -42,4 +42,4 @@ Definir prazos por categoria antes do piloto real; não escolher retenção inde
 
 ## Gate de dados reais
 
-Testes HTTP de sessão inválida e isolamento A/B, testes de arquivos privados, restore de backup demonstrado, estratégia de retenção e aviso de privacidade, escopo IA e audiência confirmados, limites de abuso e monitoramento sem dados pessoais. Revisar permissões de banco e storage. Documentar limitações restantes sem declarar segurança absoluta ou conformidade jurídica automática.
+Testes HTTP de sessão inválida e isolamento A/B, testes de arquivos privados, restore de backup demonstrado, estratégia de retenção e aviso de privacidade, escopo Gemini e audiência confirmados, limites de abuso e monitoramento sem dados pessoais. Revisar permissões de banco e storage. Documentar limitações restantes sem declarar segurança absoluta ou conformidade jurídica automática.

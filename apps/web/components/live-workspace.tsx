@@ -807,10 +807,9 @@ function TeacherFeedback({ missionId, submission, steps, interactionSteps }: { m
         <details className="teacher-ai">
           <summary>Preparar correção e feedback com IA (opcional)</summary>
           <p>A IA recebe somente o texto da resposta, os objetivos, critérios e etapas desta atividade. Áudio, arquivos, identidade e perfil do aluno não são enviados. Confira se o texto não contém dados pessoais antes de autorizar. A sugestão pode errar; você revisa e decide o que publicar.</p>
-          {submission.aiContentConsent === false && <p className="notice">O estudante não autorizou o envio desta produção à IA. A correção e a avaliação continuam disponíveis manualmente.</p>}
           <label className="check"><input type="checkbox" checked={aiConsent} disabled={aiPending || pending}
-            onChange={event => setAiConsent(event.target.checked)} />Revisei a resposta e autorizo enviar seu texto à IA para preparar um rascunho privado para mim.</label>
-          <button type="button" className="button button-outline" disabled={submission.aiContentConsent === false || !aiConsent || aiPending || pending || requestRevision}
+            onChange={event => setAiConsent(event.target.checked)} />Revisei a resposta e autorizo enviar seu texto ao Gemini para preparar um rascunho privado para mim.</label>
+          <button type="button" className="button button-outline" disabled={!aiConsent || aiPending || pending || requestRevision}
             onClick={() => void prepareFeedbackDraft()}>{aiPending ? "Preparando rascunho…" : "Gerar sugestão de correção e feedback"}</button>
           {requestRevision && <p className="small">Desative “Solicitar ajustes” para pedir uma sugestão de pontuação. Você ainda pode preparar o feedback manualmente.</p>}
           <OperationStatus message={aiMessage} />

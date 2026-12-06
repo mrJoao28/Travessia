@@ -20,7 +20,7 @@ APP_PUBLIC_ORIGIN define a origem pública da autenticação. ALLOW_LOCAL_HTTP v
 
 Migrations e seed não executam em build, healthcheck ou na inicialização da aplicação. docker:up orquestra a migration em uma tarefa temporária antes de iniciar o conjunto. Nenhuma conta ou dado real é migrado implicitamente. A adaptação do schema de alunos/professores fica para etapa própria.
 
-IA continua limitado por requisição, com revisão humana e quotas persistidas. O worker durável processa PDFs e voz local no volume privado material-data. O banco atende autenticação, atividades e metadados de materiais sem Supabase; Storage permanece opcional para objetos previamente verificados.
+Gemini continua limitado por requisição, com revisão humana e quotas persistidas. O worker durável processa PDFs e voz local no volume privado material-data. O banco atende autenticação, atividades e metadados de materiais sem Supabase; Storage permanece opcional para objetos previamente verificados.
 
 Configurações e documentos antigos específicos da Vercel são legados e não participam do deploy atual. O workflow não executa build/deploy para Cloudflare Pages ou Workers: publica os containers no servidor de origem e testa o endereço público roteado pela Cloudflare.
 
@@ -47,6 +47,6 @@ O SSH faz checkout do SHA exato testado, confirmado como ancestral de origin/pro
 
 Não executar `down -v`, limpar volumes ou recriar banco para acrescentar o worker. O Compose reutiliza postgres-data, cria/preserva material-data e acrescenta o serviço interno com limite de 1536 MiB/1 CPU. Todos os serviços precisam ficar saudáveis; banco, API e worker não podem publicar portas. O frontend permanece no loopback. O .env.docker existente é preservado e nenhum seed de demonstração é executado no servidor.
 
-Após publicar, `npm run test:production` verifica somente por GET: HTTPS de login/cadastro, API saudável, acesso anônimo negado, sessão anônima vazia e assets JavaScript/CSS referenciados pela página. Não cria usuários nem altera dados reais. Os fluxos com contas e entregas são testados no banco isolado antes de publicar. IA real depende da configuração privada existente; esses testes não afirmam uma geração real com a chave do servidor.
+Após publicar, `npm run test:production` verifica somente por GET: HTTPS de login/cadastro, API saudável, acesso anônimo negado, sessão anônima vazia e assets JavaScript/CSS referenciados pela página. Não cria usuários nem altera dados reais. Os fluxos com contas e entregas são testados no banco isolado antes de publicar. Gemini real depende da configuração privada existente; esses testes não afirmam uma geração real com a chave do servidor.
 
-A narração integral das até quatro páginas usa o worker e a voz Piper já existentes, sem novo serviço ou chave de voz. Fluxo, consumo de IA e limites: [LOCAL-MATERIAL-NARRATION.md](LOCAL-MATERIAL-NARRATION.md).
+A narração integral das até quatro páginas usa o worker e a voz Piper já existentes, sem novo serviço ou chave de voz. Fluxo, consumo Gemini e limites: [LOCAL-MATERIAL-NARRATION.md](LOCAL-MATERIAL-NARRATION.md).

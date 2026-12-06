@@ -1,6 +1,6 @@
 # Travessia em Docker
 
-Três containers permanentes: `frontend` (Next.js), `api` (NestJS/Better Auth/Prisma) e `db` (PostgreSQL 17). Compartilham a rede bridge `travessia`. Apenas o frontend publica porta, por padrão em `127.0.0.1:3000`. O Next acessa `http://api:3001`; a API acessa `db:5432`. Segredos do banco, autenticação e IA ficam fora do frontend.
+Três containers permanentes: `frontend` (Next.js), `api` (NestJS/Better Auth/Prisma) e `db` (PostgreSQL 17). Compartilham a rede bridge `travessia`. Apenas o frontend publica porta, por padrão em `127.0.0.1:3000`. O Next acessa `http://api:3001`; a API acessa `db:5432`. Segredos do banco, autenticação e Gemini ficam fora do frontend.
 
 ## Primeiro teste local — Windows, macOS ou Linux
 
@@ -64,7 +64,7 @@ node scripts/docker-smoke.mjs --verify-persistence
 | `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | Credenciais e endereço remetente; usuário e senha são configurados juntos |
 | `DEMO_MODE` / `DEMO_ONLY` | Ambos true somente para demonstração isolada |
 | `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` | Usados apenas pelo comando de seed; não permanecem no ambiente da API normal |
-| `AI_ENABLED` / `TOGETHER_API_KEY` / `TOGETHER_MODEL` | IA opcional somente na API |
+| `AI_ENABLED` / `GEMINI_API_KEY` / `GEMINI_MODEL` | Gemini opcional somente na API |
 | `SUPABASE_URL` / `SUPABASE_STORAGE_SECRET` | Opcionais para download de objetos já verificados; uploads novos continuam desativados |
 
 Ao trocar usuário, banco ou senha do PostgreSQL, atualizar também DATABASE_URL (usuário/senha codificados como componentes de URL). O script inicial gera valores compatíveis. Alterar a senha no arquivo não altera automaticamente uma senha já gravada no volume PostgreSQL; a rotação do banco existente é uma operação separada.
@@ -84,7 +84,7 @@ As mesmas imagens executam em Linux no servidor de origem. O domínio público `
 - Migrations usam `docker:migrate` em etapa controlada. As aplicações executam como usuário `node`, com init e encerramento gracioso. Health da API é de aplicação; o teste de integração verifica também acesso real ao banco após migrations.
 - O volume pertence ao ambiente; backup e restauração devem ser definidos pela equipe antes de dados reais. Esta entrega valida persistência entre recriações, sem alegar recuperação de backup já testada.
 
-Não há importação do banco do Mais Acesso. As migrations do Travessia são executadas por `docker:up`, incluindo os perfis acadêmicos descritos em [PROFILES.md](PROFILES.md). PostgreSQL local e Better Auth atendem ao fluxo textual sem exigir Supabase. Storage privado/IA continuam opcionais e requerem sua configuração caso sejam utilizados.
+Não há importação do banco do Mais Acesso. As migrations do Travessia são executadas por `docker:up`, incluindo os perfis acadêmicos descritos em [PROFILES.md](PROFILES.md). PostgreSQL local e Better Auth atendem ao fluxo textual sem exigir Supabase. Storage privado/Gemini continuam opcionais e requerem sua configuração caso sejam utilizados.
 
 ## CI Linux
 

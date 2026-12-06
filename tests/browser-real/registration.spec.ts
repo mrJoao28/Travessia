@@ -17,8 +17,6 @@ test('cadastro real: professor cria turma, aluno aceita convite e permissões co
     await page.getByLabel('E-mail', { exact: true }).fill(email);
     await page.getByLabel('Senha', { exact: true }).fill(password);
     await page.getByLabel('Confirmar senha', { exact: true }).fill(password);
-    await page.getByLabel(/Li e concordo com o tratamento dos meus dados/).check();
-    await page.getByLabel(/Autorizo que minhas produções textuais/).check();
     await page.getByRole('button', { name: 'Criar minha conta', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/boas-vindas\\?espaco=${space}${invited?'(?:#convite=[A-Z2-9]{8})':''}$`));
     await expect(page.getByRole('heading', { name: 'Vamos começar?', exact: true })).toBeVisible();

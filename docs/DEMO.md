@@ -35,7 +35,7 @@ Status, etapas, entregas e feedback precisam ser entidades reais no banco. Não 
 3. Salvar uma atividade e consultar entrega com feedback já existente em Estatística.
 4. Mudar para contexto docente permitido da Oficina.
 5. Ver entregas, responder à barreira compartilhada e editar/publicar uma atividade.
-6. Se IA estiver habilitado, gerar um rascunho com material fictício, revisar e publicar; se indisponível, usar rascunho pré-criado claramente identificado.
+6. Se Gemini estiver habilitado, gerar um rascunho com material fictício, revisar e publicar; se indisponível, usar rascunho pré-criado claramente identificado.
 
 Não expor senha/email em gravações, prints ou console. Usar banner discreto “Ambiente de demonstração · dados fictícios”. Os fluxos principais continuam utilizáveis com IA desativada. Reset de demo via CLI, nunca por endpoint público.
 

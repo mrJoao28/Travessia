@@ -33,27 +33,11 @@ export function LiveProfile({ role }: { role: "aluno" | "professor" }) {
     </section> : !data ? <p role="status">Carregando seu perfil…</p> : <div className="profile-sections">
       {me?.demo && <p className="demo-banner">Ambiente de demonstração · dados fictícios</p>}
       <ContactForm initial={data} onSaved={setData} />
-      <AiConsentForm initial={data} onSaved={setData} />
       <p>Você pode preencher os dois perfis. Seus dados acadêmicos ficam na sua conta; o acesso a cada turma depende do vínculo com ela.</p>
       <StudentForm initial={data} onSaved={setData} />
       <TeacherForm initial={data} onSaved={setData} />
     </div>}
   </Workspace>;
-}
-
-function AiConsentForm({ initial, onSaved }: { initial: Profile; onSaved: Saved }) {
-  const [allowed, setAllowed] = useState(initial.aiContentConsent);
-  const { pending, save, status } = useSave(onSaved, allowed ? "Autorização salva." : "Autorização revogada.");
-  return <section aria-label="Privacidade e uso de IA">
-    <ProfileForm title="Privacidade e uso de IA" description="A avaliação humana continua disponível mesmo sem esta autorização."
-      pending={pending} button="Salvar escolha de IA" onSubmit={event => { event.preventDefault(); void save({ aiContentConsent: allowed }); }}>
-      <label className="check"><input type="checkbox" checked={allowed} onChange={event => setAllowed(event.target.checked)} />
-        Autorizo que minhas produções textuais possam ser enviadas à IA quando um docente solicitar um rascunho privado de feedback.
-      </label>
-      <p className="small">Desmarque e salve para revogar. A revogação bloqueia novos envios; não desfaz processamentos concluídos anteriormente.</p>
-      <Link href="/privacidade" target="_blank" rel="noreferrer">Consultar o Aviso de Privacidade</Link>
-    </ProfileForm>{status}
-  </section>;
 }
 
 function useSave(onSaved: Saved, success: string) {

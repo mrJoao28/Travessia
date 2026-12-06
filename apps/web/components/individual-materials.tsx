@@ -99,14 +99,14 @@ export function IndividualMaterials({ missionId, versionId, classroomId, archive
   async function prepare() {
     await operation(async()=>{
       if(!studentId || !source || source.status!=="ready" || !pageNumbers.length || !supports.length)throw new Error("Escolha um destinatário, o PDF, as páginas e pelo menos um apoio.");
-      if(ai&&!approved)throw new Error("Confirme que as páginas selecionadas podem ser enviadas à IA.");
+      if(ai&&!approved)throw new Error("Confirme que as páginas selecionadas podem ser enviadas ao Gemini.");
       const a=await api("prepareMaterial",{params:{id:missionId},body:{versionId,sourceId,...(studentId===classroomAudience?{audience:'classroom' as const}:{studentId}),pages:pageNumbers,autoRender:true,settings:{supports,fontSize:supports.includes('large-print')&&fontSize==='18'?'22':fontSize,color:supports.includes('high-contrast')&&color==='default'?'high':color,useAi:ai,approvedForProvider:ai&&approved},requestKey:key.current??=crypto.randomUUID()}});
       update(a);setReaderView('prepared');setStep(a.status==="ready"||a.status==="released"?3:2);
     });
   }
   async function regeneratePage(page: number) {
     if (!current || busy || pending) return;
-    if (!window.confirm(`Enviar somente a página ${page} do PDF original à IA? Confira se ela pode ser compartilhada. As outras páginas serão preservadas.`)) return;
+    if (!window.confirm(`Enviar somente a página ${page} do PDF original ao Gemini? Confira se ela pode ser compartilhada. As outras páginas serão preservadas.`)) return;
     await operation(async () => {
       const queued = await api("editMaterial", {
         params: { id: missionId, adaptationId: current.id },
@@ -252,7 +252,7 @@ export function IndividualMaterials({ missionId, versionId, classroomId, archive
             if(e.target.checked)setSupports(old=>old.filter(id=>!['literal-language','short-sections','glossary'].includes(id)));
             change();
           }}/>Escrever a descrição manualmente</label>}
-          {ai&&<label className="check"><input type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/>Conferi as páginas e os objetivos e autorizo enviar esse conteúdo didático, sem dados pessoais, à IA para preparar o rascunho.</label>}
+          {ai&&<label className="check"><input type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/>Conferi as páginas e os objetivos e autorizo enviar esse conteúdo didático, sem dados pessoais, ao Gemini para preparar o rascunho.</label>}
           <p className="small">Confirme as preferências com o aluno. Você confere a prévia antes de enviar.</p>
         </>}
         {delivery==='adapted'&&<div className="simple-material-actions"><button className="button" type="button" disabled={busy||!supports.length||!pageNumbers.length||ai&&!approved} onClick={()=>void prepare()}>Gerar prévia adaptada</button></div>}
@@ -269,7 +269,7 @@ export function IndividualMaterials({ missionId, versionId, classroomId, archive
           <details open={editText} onToggle={e=>setEditText(e.currentTarget.open)}><summary>Ajustar o texto da prévia</summary>{editText&&document.map((p,i)=><section className="form-stack" key={p.page}><h4>Página {p.page} do original</h4>
           <a className="text-link" href={materialAssetUrl(missionId,current.sourceId,`page-${p.page}`)} target="_blank" rel="noopener noreferrer">Conferir página {p.page} do PDF original</a>
           {source?.warnings.filter(warning=>warning.startsWith(`Página ${p.page}: `)).map(warning=><p className="notice" key={warning}>{warning}</p>)}
-          {current.settings.useAi&&!archived&&<button type="button" className="button button-outline" disabled={busy||!!pending||activityDirty} onClick={()=>void regeneratePage(p.page)}>Refazer página {p.page} com IA</button>}
+          {current.settings.useAi&&!archived&&<button type="button" className="button button-outline" disabled={busy||!!pending||activityDirty} onClick={()=>void regeneratePage(p.page)}>Refazer página {p.page} com Gemini</button>}
           <label htmlFor={`material-title-${p.page}`}>Título da página {p.page}</label><input id={`material-title-${p.page}`} value={p.title} maxLength={200} onChange={e=>{setDocument(old=>old.map((v,n)=>n===i?{...v,title:e.target.value}:v));setDirty(true);setReviewed(false);}}/><label htmlFor={`material-text-${p.page}`}>Texto da página {p.page}</label><textarea id={`material-text-${p.page}`} value={p.text} maxLength={40000} rows={6} onChange={e=>{setDocument(old=>old.map((v,n)=>n===i?{...v,text:e.target.value}:v));setDirty(true);setReviewed(false);}}/><label htmlFor={`material-description-${p.page}`}>Descrição das informações visuais da página {p.page}</label><textarea id={`material-description-${p.page}`} maxLength={4000} value={p.description} onChange={e=>{setDocument(old=>old.map((v,n)=>n===i?{...v,description:e.target.value}:v));setDirty(true);setReviewed(false);}}/>
           <StructuredMaterialFields page={p} supports={current.settings.supports} disabled={busy||archived} onChange={fields=>{
             setDocument(old=>old.map((v,n)=>n===i?{...v,...fields}:v));setDirty(true);setReviewed(false);
