@@ -19,6 +19,7 @@ import { publishDraft } from './draft-events.js';
 const versionInclude = { steps: { orderBy: { position: 'asc' as const } }, materials: true };
 const missionInclude = { draftVersion: { include: versionInclude }, publishedVersion: { include: versionInclude } };
 const submissionInclude = { feedback: { orderBy: { createdAt: 'asc' as const }, select: { id: true, teacherId: true, content: true, createdAt: true, scores: true, totalPoints: true } },
+  user: { select: { aiContentConsent: true } },
   updatedBy: { select: { name: true } },
   validations: { orderBy: [{ stepId: 'asc' as const }, { validatedAt: 'asc' as const }], select: { stepId: true, userId: true, contentHash: true, validatedAt: true, user: { select: { name: true } } } },
   version: { include: { steps: { orderBy: { position: 'asc' as const }, select: { id: true, title: true, maxPoints: true, dueAt: true, deadlineExtensions: { select: { studentId: true, dueAt: true } } } } } } };
@@ -43,7 +44,7 @@ export function submissionView(s: Prisma.SubmissionGetPayload<{ include: typeof 
   const submittedStepIds = Array.isArray(s.submittedStepIds) ? s.submittedStepIds.filter((stepId): stepId is string => typeof stepId === 'string') : [];
   const visibleResponses = teacher && s.status === 'partial' ? Object.fromEntries(Object.entries(stepResponses).filter(([stepId]) => submittedStepIds.includes(stepId))) : stepResponses;
   const partialTeacherView = teacher && s.status === 'partial';
-  return { id: s.id, versionId: s.versionId, userId: s.userId, updatedById: s.updatedById, updatedByName: s.updatedBy?.name ?? null, groupId: s.groupId, status: s.status, content: partialTeacherView ? '' : s.content, stepResponses: visibleResponses, stepRevisions,
+  return { id: s.id, versionId: s.versionId, userId: s.userId, ...(teacher ? { aiContentConsent: s.user.aiContentConsent } : {}), updatedById: s.updatedById, updatedByName: s.updatedBy?.name ?? null, groupId: s.groupId, status: s.status, content: partialTeacherView ? '' : s.content, stepResponses: visibleResponses, stepRevisions,
     validations: s.validations.map(validation => ({ stepId: validation.stepId, userId: validation.userId, userName: validation.user.name, validatedAt: validation.validatedAt,
       current: validation.contentHash === (stepResponses[validation.stepId] ?? (s.currentStepId === validation.stepId ? s.content : '')) })), hasAudio: partialTeacherView ? false : s.hasAudio, hasTextFile: partialTeacherView ? false : s.hasTextFile,
     submittedStepIds, submittedStepAt: s.submittedStepAt,

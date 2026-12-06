@@ -9,7 +9,7 @@ Aplicam-se as regras da raiz. Leia `docs/DESIGN.md`, `docs/ACCESSIBILITY.md` e `
 - Preserve formulários e rascunhos em falhas; indique erro no campo e em resumo. Anunciar salvamento sem repetir mensagens a cada tecla.
 - Editor de atividades e ordenação precisam de alternativa ao arrastar e soltar.
 - O contexto da turma vem da API. Esconder controles não é autorização.
-- Não adicionar chamadas Gemini diretas, segredos ou dados privados aos bundles/client logs.
+- Não adicionar chamadas IA diretas, segredos ou dados privados aos bundles/client logs.
 - Não copiar uma interface gerada como bitmap para dentro da aplicação. Implementar a identidade em componentes acessíveis.
 
 <!-- BEGIN:nextjs-agent-rules -->

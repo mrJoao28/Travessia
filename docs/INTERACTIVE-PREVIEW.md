@@ -24,7 +24,7 @@ Os exemplos cobrem comparação de rotas, um programa de empréstimos de livros 
 
 ## Arquivos e IA
 
-Em `apps/web/public/preview` há 12 PDFs, seis imagens das páginas originais, dez MP3s com transcrições e um anexo `.txt`. São arquivos estáticos públicos de demonstração. Não há upload pessoal nem processamento de arquivos arbitrários nesta área. Os resultados de IA são exemplos prontos, sem chamadas ao Gemini e sem consumo de tokens. Alterações no enunciado são salvas no cenário; os PDFs e áudios são amostras fixas e não são regenerados conforme essas alterações.
+Em `apps/web/public/preview` há 12 PDFs, seis imagens das páginas originais, dez MP3s com transcrições e um anexo `.txt`. São arquivos estáticos públicos de demonstração. Não há upload pessoal nem processamento de arquivos arbitrários nesta área. Os resultados de IA são exemplos prontos, sem chamadas à IA e sem consumo de tokens. Alterações no enunciado são salvas no cenário; os PDFs e áudios são amostras fixas e não são regenerados conforme essas alterações.
 
 Os PDFs têm texto selecionável, fontes incorporadas e idioma pt-BR. A variante ampliada usa corpo 22 pt. Não são certificados PDF/UA nem substituem validação com leitores de tela. Há leitura HTML, descrição das informações visuais e transcrição como alternativas. O áudio usa voz sintética local Piper `pt_BR-faber-medium` CC0; licenças de voz e fontes acompanham os arquivos. Os pesos da voz não fazem parte do repositório. O áudio de resposta identifica explicitamente um exemplo fictício, sem imitar pessoa real.
 

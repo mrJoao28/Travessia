@@ -78,13 +78,13 @@ Atualmente, o projeto possui:
 - progresso e entregas;
 - feedback;
 - registro de barreiras;
-- Gemini opcional;
+- IA opcional;
 - seed de demonstração idempotente;
 - testes HTTP de sessão e isolamento;
 - contratos OpenAPI e tipos gerados;
 - documentação de arquitetura, acessibilidade, privacidade e operação.
 
-O ambiente de produção está publicado em `https://travessia.maisacessoconecta.com.br/`. A Cloudflare atende o domínio público como camada de borda; os serviços da aplicação são atualizados no servidor Mais Acesso pelo workflow da branch `prod`. A disponibilidade de recursos externos opcionais, como Gemini, depende da configuração privada do ambiente.
+O ambiente de produção está publicado em `https://travessia.maisacessoconecta.com.br/`. A Cloudflare atende o domínio público como camada de borda; os serviços da aplicação são atualizados no servidor Mais Acesso pelo workflow da branch `prod`. A disponibilidade de recursos externos opcionais, como IA, depende da configuração privada do ambiente.
 
 ---
 
@@ -100,7 +100,7 @@ O ambiente de produção está publicado em `https://travessia.maisacessoconecta
 | Contrato da API | OpenAPI |
 | Testes E2E | Playwright |
 | Testes da API | Testes HTTP |
-| IA opcional | Google Gemini |
+| IA opcional | Google IA |
 | Containerização | Docker + Docker Compose |
 | Borda pública | Cloudflare |
 | Execução em produção | Docker Compose no servidor Mais Acesso |
@@ -340,7 +340,7 @@ Porque o `.env.docker` é o local destinado às credenciais locais da demonstra�
 - chaves de API;
 - `DATABASE_URL` real;
 - `BETTER_AUTH_SECRET`;
-- `GEMINI_API_KEY`.
+- `TOGETHER_API_KEY`.
 
 ---
 
@@ -635,7 +635,7 @@ O seed deve ser utilizado somente com banco dedicado e dados fictícios.
 
 ### IA
 
-O Gemini é opcional e permanece desativado por padrão.
+A IA é opcional e permanece desativado por padrão.
 
 Quando a IA está desativada:
 
@@ -657,7 +657,7 @@ O deploy da aplicação está configurado, mas isso não significa que todos os 
 
 - provisionamento de contas reais e operação dos dados do ambiente;
 - pipeline de uploads;
-- configuração/validação de Gemini real;
+- configuração/validação de IA real;
 - validações adicionais de acessibilidade.
 
 O checklist de produção e os limites dos testes estão em [docs/DEPLOY.md](docs/DEPLOY.md). Não use dados de demonstração em contas ou bancos com dados reais.

@@ -65,7 +65,7 @@ Com estudantes e docentes, revisar os achados, as barreiras persistentes e as pr
 - Integrações institucionais e relatórios agregados com finalidade e privacidade definidas.
 - Expansão de formatos e fluxos de material após validar acessibilidade e segurança.
 - Recursos de monitoria autenticados, caso haja necessidade confirmada e regras de autorização claras.
-- Integração Gemini em produção somente após resolver público elegível, condições de uso, minimização e revisão humana.
+- Integração IA em produção somente após resolver público elegível, condições de uso, minimização e revisão humana.
 - Modelos operacionais e comerciais após evidência do piloto.
 
 ## Fora do roteiro atual

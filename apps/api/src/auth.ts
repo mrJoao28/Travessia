@@ -12,6 +12,11 @@ export function createAuth(db: PrismaClient, config: Config) {
   return betterAuth({
     appName: 'Travessia', baseURL: config.baseURL, basePath: '/api/auth',
     secret: config.secret, database: prismaAdapter(db, { provider: 'postgresql' }),
+    user: { additionalFields: {
+      privacyConsent: { type: 'boolean', required: true, input: true, defaultValue: false },
+      aiContentConsent: { type: 'boolean', required: true, input: true, defaultValue: false },
+      consentVersion: { type: 'string', required: true, input: true, defaultValue: '2026-12-06' },
+    } },
     trustedOrigins: [config.origin],
     emailAndPassword: {
       enabled: true, disableSignUp: false, autoSignIn: true,
@@ -40,7 +45,12 @@ export function createAuth(db: PrismaClient, config: Config) {
       const raw = ctx.body && typeof ctx.body === 'object' && 'name' in ctx.body ? ctx.body.name : '';
       const name = typeof raw === 'string' ? raw.trim() : '';
       if (name.length < 2 || name.length > 80) throw APIError.from('BAD_REQUEST', { message: 'Informe seu nome.', code: 'INVALID_NAME' });
-      if (ctx.body && typeof ctx.body === 'object') ctx.body.name = name;
+      if (!ctx.body || typeof ctx.body !== 'object' || !('privacyConsent' in ctx.body) || ctx.body.privacyConsent !== true)
+        throw APIError.from('BAD_REQUEST', { message: 'Confirme o aviso de privacidade para criar a conta.', code: 'PRIVACY_CONSENT_REQUIRED' });
+      if (!('aiContentConsent' in ctx.body) || typeof ctx.body.aiContentConsent !== 'boolean' ||
+          !('consentVersion' in ctx.body) || ctx.body.consentVersion !== '2026-12-06')
+        throw APIError.from('BAD_REQUEST', { message: 'Confirme sua escolha sobre o uso de produções por recursos de IA.', code: 'INVALID_CONSENT' });
+      ctx.body.name = name;
     }) },
     session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24, cookieCache: { enabled: false } },
     advanced: { useSecureCookies: config.secureCookies,

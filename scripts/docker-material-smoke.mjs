@@ -12,7 +12,7 @@ export async function materialSmoke(request, check, verifyPersistence) {
   if(verifyPersistence){adaptation=(await list()).find(a=>a.document.some(p=>p.title==='Material Docker persistente'));check(adaptation?.status==='released','Material liberado não persistiu.');}
   else {
     const invitation=(await request('/api/v1/classrooms/demo-class-oficina/invitations',{method:'POST',body:{}})).json;
-    const signup=await request('/api/auth/sign-up/email',{method:'POST',authenticated:false,body:{name:'Aluno de teste Docker',email:`material-${crypto.randomUUID()}@example.invalid`,password:crypto.randomUUID()+crypto.randomUUID()}});
+    const signup=await request('/api/auth/sign-up/email',{method:'POST',authenticated:false,body:{name:'Aluno de teste Docker',email:`material-${crypto.randomUUID()}@example.invalid`,password:crypto.randomUUID()+crypto.randomUUID(),privacyConsent:true,aiContentConsent:false,consentVersion:'2026-12-06'}});
     studentCookie=signup.response.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');check(studentCookie,'Cadastro de teste não iniciou sessão.');
     const studentId=signup.json.user.id;
     await request('/api/v1/invitations/accept',{method:'POST',body:{token:invitation.token},sessionCookie:studentCookie});

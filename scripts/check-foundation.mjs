@@ -38,7 +38,7 @@ function inspect(dir) {
     const path = resolve(dir, entry.name);
     if (entry.isDirectory()) inspect(path);
     else if (/\.(ts|tsx|css|json)$/.test(path) && !path.endsWith('package-lock.json')) {
-      assert.ok(!/NEXT_PUBLIC_(?:GEMINI_API_KEY|SUPABASE_SERVICE_ROLE_KEY)/.test(readFileSync(path,'utf8')), 'Segredo em variável pública');
+      assert.ok(!/NEXT_PUBLIC_(?:TOGETHER_API_KEY|SUPABASE_SERVICE_ROLE_KEY)/.test(readFileSync(path,'utf8')), 'Segredo em variável pública');
     }
   }
 }

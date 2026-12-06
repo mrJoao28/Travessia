@@ -9,7 +9,7 @@ Este documento define como dividir correções de bugs e funcionalidades web no 
 | **Codex — coordenação e integração** | Lê as instruções e o código relevante, define escopo e critérios de aceite, escolhe o menor grupo necessário, revisa diffs, resolve a integração e registra testes/limitações. Implementa diretamente tarefas pequenas ou que cruzem várias camadas. | Uma mudança integrada à branch da tarefa, com verificações reproduzíveis e resumo objetivo. |
 | **Antigravity — implementação e verificação visual de frontend** | Implementa tarefas visuais isoladas em `apps/web`, reproduz problemas no navegador, avalia reflow/responsividade e verifica interações visuais. Pode sugerir ou aplicar correção no próprio worktree. | Branch/worktree própria, arquivos e screenshots quando úteis, comandos executados e problemas restantes. |
 | **Google AI Studio — prototipação visual opcional** | Explora alternativas de layout, conteúdo e estados de interface em Build mode/annotation mode. Serve para protótipos e experimentos de frontend curtos. | Protótipo privado ou diff isolado que descreve a ideia; não é entrega pronta para produção. |
-| **Especialista de backend, quando necessário** | Atua em `apps/api`, contratos, persistência, autenticação/autorização, Gemini e testes de API conforme `docs/agents/BACKEND.md`. | Mudança de backend isolada, contrato atualizado quando necessário e testes de permissão/regressão. |
+| **Especialista de backend, quando necessário** | Atua em `apps/api`, contratos, persistência, autenticação/autorização, IA e testes de API conforme `docs/agents/BACKEND.md`. | Mudança de backend isolada, contrato atualizado quando necessário e testes de permissão/regressão. |
 
 Codex e Antigravity são os participantes preferenciais para o desenvolvimento do produto. Não crie agentes/espaços adicionais por padrão: abra outro papel apenas quando a tarefa puder ser separada por arquivos, interfaces e critérios de aceite sem dependências de edição simultânea.
 
@@ -58,8 +58,8 @@ No Travessia, use-o **como laboratório de interface**, não como autoridade de 
 - Comece com um protótipo privado e dados fictícios. Peça apenas a tela/componente e estados necessários; não envie entregas, relatos de barreira, perfis, dados de turma, exports de banco, arquivos privados ou segredos.
 - Se importar/sincronizar no GitHub, use repositório de protótipo ou branch de funcionalidade dedicada, nunca `main` ou `prod`. Confirme o destino de cada sincronização e revise cada commit gerado antes de integrar.
 - Traga a ideia para o repositório Travessia como patch pequeno e seletivo. Reescreva o necessário para Next.js/TypeScript, estilos e componentes existentes; não transplante a aplicação completa gerada.
-- Não aceite configuração automática de Firebase Auth/Firestore, novos provedores, Gemini client-side, publicação Cloud Run nem mudança de hospedagem como consequência implícita do protótipo. O produto usa Better Auth, PostgreSQL/Prisma, APIs existentes e a hospedagem documentada; toda mudança arquitetural precisa de proposta e revisão separadas.
-- Nunca use uma chave em prompt, código de navegador ou commit. Chaves Gemini ficam no backend e em secrets do ambiente apropriado, conforme `AGENTS.md` e `docs/SECURITY.md`. AI Studio documenta seu próprio armazenamento server-side de chaves, mas isso não autoriza mover a chave do produto para lá. Consulte também [segurança de chaves Gemini](https://ai.google.dev/gemini-api/docs/api-key).
+- Não aceite configuração automática de Firebase Auth/Firestore, novos provedores, IA client-side, publicação Cloud Run nem mudança de hospedagem como consequência implícita do protótipo. O produto usa Better Auth, PostgreSQL/Prisma, APIs existentes e a hospedagem documentada; toda mudança arquitetural precisa de proposta e revisão separadas.
+- Nunca use uma chave em prompt, código de navegador ou commit. Chaves IA ficam no backend e em secrets do ambiente apropriado, conforme `AGENTS.md` e `docs/SECURITY.md`. AI Studio documenta seu próprio armazenamento server-side de chaves, mas isso não autoriza mover a chave do produto para lá. Consulte também [segurança de chaves IA](https://ai.google.dev/gemini-api/docs/api-key).
 - Não publique/deploye protótipos do Travessia pelo botão do AI Studio. O deploy do produto segue `docs/DEPLOY.md` e `docs/DOCKER.md` após revisão e autorização.
 
 ### Decisão de integração
@@ -71,5 +71,5 @@ O Antigravity também oferece agente de navegador que pode operar a aplicação 
 ## Fontes consultadas
 
 - Google AI for Developers, [Build apps in Google AI Studio](https://ai.google.dev/gemini-api/docs/aistudio-build-mode), consultada em 22/11/2026.
-- Google AI for Developers, [Using Gemini API keys](https://ai.google.dev/gemini-api/docs/api-key), consultada em 22/11/2026.
+- Google AI for Developers, [Using IA API keys](https://ai.google.dev/gemini-api/docs/api-key), consultada em 22/11/2026.
 - Google Antigravity Docs, [Browser use](https://antigravity.google/docs/browser), consultada em 22/11/2026.
