@@ -49,8 +49,7 @@ export function RegistrationScreen() {
             }
             setPending(true);
             try {
-              await authRequest("sign-up/email", { name, email: String(form.get("email") ?? "").trim(), password, rememberMe: false,
-                privacyConsent: form.get("privacyConsent") === "on", aiContentConsent: form.get("aiContentConsent") === "on", consentVersion: "2026-12-06" });
+              await authRequest("sign-up/email", { name, email: String(form.get("email") ?? "").trim(), password, rememberMe: false });
               setCreated(true);
               // Account creation is not retried when only session confirmation fails.
               if (!hasSession(await authRequest("get-session"))) throw new Error("Sua conta foi criada. Entre para continuar.");
@@ -88,16 +87,6 @@ export function RegistrationScreen() {
               aria-invalid={confirmationError || undefined} aria-describedby={confirmationError ? "register-confirmation-help" : undefined} onChange={() => setConfirmationError(false)} />
           </label>
           {confirmationError && <p className="small" id="register-confirmation-help">Digite a mesma senha nos dois campos.</p>}
-          <fieldset className="registration-consent">
-            <legend>Privacidade e uso de IA</legend>
-            <label className="check"><input name="privacyConsent" type="checkbox" required disabled={disabled} />
-              <span>Li e concordo com o tratamento dos meus dados necessário para criar a conta e usar o Travessia, conforme o <Link href="/privacidade" target="_blank" rel="noreferrer">Aviso de Privacidade</Link>.</span>
-            </label>
-            <label className="check"><input name="aiContentConsent" type="checkbox" disabled={disabled} />
-              <span>Autorizo que minhas produções textuais possam ser enviadas a um provedor de IA somente quando um docente solicitar uma sugestão privada de feedback. Esta autorização é opcional e pode ser revogada.</span>
-            </label>
-            <p className="small">Sem a autorização opcional, suas produções não serão enviadas à IA. Isso não impede sua participação nas atividades nem a avaliação pelo professor.</p>
-          </fieldset>
           <button className="button" disabled={disabled}>{pending ? "Criando conta…" : created ? "Conta criada" : "Criar minha conta"}</button>
           <p className="sr-only" role="status">{pending ? "Criando sua conta. Aguarde a confirmação." : ""}</p>
         </form>

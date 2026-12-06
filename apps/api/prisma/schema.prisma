@@ -16,9 +16,6 @@ model User {
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  privacyConsent Boolean  @default(false)
-  aiContentConsent Boolean @default(false)
-  consentVersion String?  @db.VarChar(30)
   sessions      Session[]
   accounts      Account[]
   profile       Profile?

@@ -18,7 +18,7 @@ Apenas espaços de aluno e professor, organizados por turmas. Sem painel institu
 
 Implementar login, logout e estados de sessão; home do aluno com próxima etapa e progresso real; lista de turmas; página de atividade com objetivos, critérios, materiais e etapas; salvamento de rascunho, envio de atividade e consulta de feedback; comunicação de barreiras com destinatários explicitados; preferências de leitura. No professor: visão da turma, lista de atividades, editor de objetivos/etapas/rubrica, revisão/publicação, acompanhamento de entregas, feedback e relatos compartilhados.
 
-Integrar a assistência IA pelo backend: professor informa objetivo e material didático, recebe rascunho editável, revisa e publica. Exibir carregamento, timeout, cota e erro com recuperação. Nunca chamar IA do navegador. Não simular uma geração bem-sucedida se o serviço estiver desativado. Não apresentar nota final automática.
+Integrar a assistência Gemini pelo backend: professor informa objetivo e material didático, recebe rascunho editável, revisa e publica. Exibir carregamento, timeout, cota e erro com recuperação. Nunca chamar Gemini do navegador. Não simular uma geração bem-sucedida se o serviço estiver desativado. Não apresentar nota final automática.
 
 ## 4. Demonstração já preenchida
 
@@ -36,10 +36,10 @@ Apoios opcionais: dividir em passos, ampliar texto, contraste ampliado, espaçam
 
 Use Next.js/TypeScript e tokens compartilhados. Combine OpenAPI primeiro e gere o cliente a partir do contrato. Defina mocks explícitos apenas para desenvolvimento; o modo de apresentação final usa o seed no banco. O frontend é publicado como container Docker no servidor Mais Acesso; a Cloudflare atende o domínio público na borda. O fluxo atual e seus testes estão em `docs/DEPLOY.md` e `docs/FRONTEND-DEPLOY.md`.
 
-O navegador usa mesma origem: /api/auth/* para autenticação e /api/v1/* para produto. Combine o proxy com o backend para encaminhar cookies/Set-Cookie, método, corpo e headers necessários, sem aceitar destino arbitrário. Não expor credenciais, DATABASE_URL ou chave IA. Usar a origem interna server-side configurada no container; confirmar cookies, origem/CSRF e login na URL publicada. Se o backend ainda não estiver pronto, avance nos componentes e testes sem publicar integração fictícia.
+O navegador usa mesma origem: /api/auth/* para autenticação e /api/v1/* para produto. Combine o proxy com o backend para encaminhar cookies/Set-Cookie, método, corpo e headers necessários, sem aceitar destino arbitrário. Não expor credenciais, DATABASE_URL ou chave Gemini. Usar a origem interna server-side configurada no container; confirmar cookies, origem/CSRF e login na URL publicada. Se o backend ainda não estiver pronto, avance nos componentes e testes sem publicar integração fictícia.
 
 ## 7. Entrega e aceite
 
-Fluxo de apresentação: login → aluno retoma atividade → consulta apoio e salva uma entrega → vê feedback existente → muda para contexto professor autorizado → revisa uma atividade ou rascunho IA → publica uma atividade. Manter operação principal se a IA falhar.
+Fluxo de apresentação: login → aluno retoma atividade → consulta apoio e salva uma entrega → vê feedback existente → muda para contexto professor autorizado → revisa uma atividade ou rascunho Gemini → publica uma atividade. Manter operação principal se a IA falhar.
 
 Executar typecheck, build e testes de fluxo. Testar teclado, preferências, leitura sem dependência de cor, mobile/zoom e axe; registrar testes manuais e limitações sem afirmar conformidade completa apenas pelo axe. Validar visualmente contra a imagem aprovada, incluindo desktop e mobile. Documentar deploy, variáveis sem valores privados, rotas e pendências. Não declarar conta/seed/deploy concluídos sem verificar. Não enviar emails nem notificações reais durante a demo.

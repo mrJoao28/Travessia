@@ -83,11 +83,11 @@ export async function api<K extends keyof ApiOperations>(
       typeof error.code === "string"
         ? error.code
         : "REQUEST_FAILED";
-    const aiErrors: Record<string, string> = {
-      AI_CREDENTIALS: "A IA recusou as credenciais. Peça ao administrador para conferir a chave e as permissões.",
-      AI_MODEL: "O modelo IA está indisponível para este projeto. Peça ao administrador para conferir a configuração.",
-      AI_PROVIDER_QUOTA: "O projeto IA atingiu um limite de uso. Aguarde ou peça ao administrador para conferir a cota.",
-      AI_TIMEOUT: "A IA demorou demais. Confira o estado do rascunho antes de tentar com menos material.",
+    const geminiErrors: Record<string, string> = {
+      AI_CREDENTIALS: "O Gemini recusou as credenciais. Peça ao administrador para conferir a chave e as permissões.",
+      AI_MODEL: "O modelo Gemini está indisponível para este projeto. Peça ao administrador para conferir a configuração.",
+      AI_PROVIDER_QUOTA: "O projeto Gemini atingiu um limite de uso. Aguarde ou peça ao administrador para conferir a cota.",
+      AI_TIMEOUT: "O Gemini demorou demais. Confira o estado do rascunho antes de tentar com menos material.",
     };
     const operationErrors: Record<string, string> = {
       MISSION_DELETE_BLOCKED:
@@ -97,7 +97,7 @@ export async function api<K extends keyof ApiOperations>(
       GROUP_HAS_SUBMISSIONS:
         "Esta equipe já tem entregas. Peça autorização ao professor para alterar os integrantes.",
     };
-    const message = Object.hasOwn(aiErrors, code) ? aiErrors[code] :
+    const message = Object.hasOwn(geminiErrors, code) ? geminiErrors[code] :
       Object.hasOwn(operationErrors, code) ? operationErrors[code] :
       code === "MEMBERSHIP_EXISTS"
         ? "Sua conta já possui um vínculo com essa turma. Se deveria entrar como monitor, peça ao professor um novo convite de monitor."

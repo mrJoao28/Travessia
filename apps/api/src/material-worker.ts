@@ -1,4 +1,4 @@
-import { aiFailure } from './ai-errors.js';
+import { geminiFailure } from './gemini-errors.js';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { mkdir, readdir, stat } from 'node:fs/promises';
@@ -86,7 +86,7 @@ export function materialNarration(document: z.infer<typeof materialDocument>) {
   if (!text.trim() || text.length > PDF_DOCUMENT_CHARACTERS + 20000) throw new Error('Narration budget');
   return text;
 }
-class MaterialIAError extends Error {}
+class MaterialGeminiError extends Error {}
 
 export class MaterialWorker {
   constructor(readonly db: PrismaClient, readonly config: Config, readonly provider: MaterialProvider = materialProvider(config),
@@ -135,7 +135,7 @@ export class MaterialWorker {
           data: {
             ...(parsed.success ? { settings } : {}),
             status: job.row.status === 'rendering' || regeneratePage ? 'draft' : 'failed',
-            error: error instanceof MaterialIAError ? error.message : 'Não foi possível preparar esta revisão. Confira o conteúdo e a configuração.',
+            error: error instanceof MaterialGeminiError ? error.message : 'Não foi possível preparar esta revisão. Confira o conteúdo e a configuração.',
             hasAudio: false,
           },
         });
@@ -185,7 +185,7 @@ export class MaterialWorker {
         try {
           generated = await this.provider({ descriptionsOnly, objectives, supports, pages: batchPages }, signal);
         } catch (error) {
-          throw new MaterialIAError(aiFailure(error, signal.aborted).message);
+          throw new MaterialGeminiError(geminiFailure(error, signal.aborted).message);
         }
         const parsedBatch = materialDocument.parse(generated.document);
         if (parsedBatch.length !== batch.length || parsedBatch.some((p, i) => p.page !== batch[i].page))

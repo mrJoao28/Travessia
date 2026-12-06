@@ -1995,7 +1995,6 @@ export interface operations {
                         /** Format: email */
                         email: string;
                         emailVerified: boolean;
-                        aiContentConsent: boolean;
                         phone: string | null;
                         alternateEmail: string | null;
                         student: {
@@ -2044,7 +2043,6 @@ export interface operations {
                     name?: string;
                     phone?: string | null;
                     alternateEmail?: string | null;
-                    aiContentConsent?: boolean;
                     student?: {
                         registration?: string | null;
                         institution?: string | null;
@@ -2076,7 +2074,6 @@ export interface operations {
                         /** Format: email */
                         email: string;
                         emailVerified: boolean;
-                        aiContentConsent: boolean;
                         phone: string | null;
                         alternateEmail: string | null;
                         student: {
@@ -4018,7 +4015,7 @@ export interface operations {
                                 id: string;
                                 missionId: string;
                                 /** @enum {string} */
-                                source: "manual" | "ai" | "demo_fixture";
+                                source: "manual" | "gemini" | "demo_fixture";
                                 /** Format: date-time */
                                 createdAt: string;
                             } | null;
@@ -4061,7 +4058,7 @@ export interface operations {
                                 id: string;
                                 missionId: string;
                                 /** @enum {string} */
-                                source: "manual" | "ai" | "demo_fixture";
+                                source: "manual" | "gemini" | "demo_fixture";
                                 /** Format: date-time */
                                 createdAt: string;
                             } | null;
@@ -4181,7 +4178,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4224,7 +4221,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4307,7 +4304,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4350,7 +4347,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4508,7 +4505,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4551,7 +4548,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4640,7 +4637,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4683,7 +4680,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4774,7 +4771,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4817,7 +4814,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4904,7 +4901,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -4947,7 +4944,7 @@ export interface operations {
                             id: string;
                             missionId: string;
                             /** @enum {string} */
-                            source: "manual" | "ai" | "demo_fixture";
+                            source: "manual" | "gemini" | "demo_fixture";
                             /** Format: date-time */
                             createdAt: string;
                         } | null;
@@ -5229,7 +5226,6 @@ export interface operations {
                             id: string;
                             versionId: string;
                             userId: string;
-                            aiContentConsent?: boolean;
                             updatedById?: string | null;
                             updatedByName?: string | null;
                             groupId: string | null;
@@ -5348,7 +5344,6 @@ export interface operations {
                         id: string;
                         versionId: string;
                         userId: string;
-                        aiContentConsent?: boolean;
                         updatedById?: string | null;
                         updatedByName?: string | null;
                         groupId: string | null;
@@ -5451,7 +5446,6 @@ export interface operations {
                         id: string;
                         versionId: string;
                         userId: string;
-                        aiContentConsent?: boolean;
                         updatedById?: string | null;
                         updatedByName?: string | null;
                         groupId: string | null;
@@ -5547,7 +5541,6 @@ export interface operations {
                         id: string;
                         versionId: string;
                         userId: string;
-                        aiContentConsent?: boolean;
                         updatedById?: string | null;
                         updatedByName?: string | null;
                         groupId: string | null;
@@ -5655,7 +5648,6 @@ export interface operations {
                         id: string;
                         versionId: string;
                         userId: string;
-                        aiContentConsent?: boolean;
                         updatedById?: string | null;
                         updatedByName?: string | null;
                         groupId: string | null;

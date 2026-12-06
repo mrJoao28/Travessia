@@ -3291,9 +3291,6 @@
                     "emailVerified": {
                       "type": "boolean"
                     },
-                    "aiContentConsent": {
-                      "type": "boolean"
-                    },
                     "phone": {
                       "type": [
                         "string",
@@ -3410,7 +3407,6 @@
                     "name",
                     "email",
                     "emailVerified",
-                    "aiContentConsent",
                     "phone",
                     "alternateEmail",
                     "student",
@@ -3496,9 +3492,6 @@
                         "type": "null"
                       }
                     ]
-                  },
-                  "aiContentConsent": {
-                    "type": "boolean"
                   },
                   "student": {
                     "type": "object",
@@ -3638,9 +3631,6 @@
                     "emailVerified": {
                       "type": "boolean"
                     },
-                    "aiContentConsent": {
-                      "type": "boolean"
-                    },
                     "phone": {
                       "type": [
                         "string",
@@ -3757,7 +3747,6 @@
                     "name",
                     "email",
                     "emailVerified",
-                    "aiContentConsent",
                     "phone",
                     "alternateEmail",
                     "student",
@@ -9674,7 +9663,7 @@
                                     "type": "string",
                                     "enum": [
                                       "manual",
-                                      "ai",
+                                      "gemini",
                                       "demo_fixture"
                                     ]
                                   },
@@ -9945,7 +9934,7 @@
                                     "type": "string",
                                     "enum": [
                                       "manual",
-                                      "ai",
+                                      "gemini",
                                       "demo_fixture"
                                     ]
                                   },
@@ -10531,7 +10520,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -10802,7 +10791,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -11165,7 +11154,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -11436,7 +11425,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -12030,7 +12019,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -12301,7 +12290,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -12758,7 +12747,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -13029,7 +13018,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -13419,7 +13408,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -13690,7 +13679,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -14066,7 +14055,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -14337,7 +14326,7 @@
                               "type": "string",
                               "enum": [
                                 "manual",
-                                "ai",
+                                "gemini",
                                 "demo_fixture"
                               ]
                             },
@@ -15260,9 +15249,6 @@
                       "minLength": 1,
                       "maxLength": 100
                     },
-                    "aiContentConsent": {
-                      "type": "boolean"
-                    },
                     "updatedById": {
                       "anyOf": [
                         {
@@ -15716,9 +15702,6 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 100
-                          },
-                          "aiContentConsent": {
-                            "type": "boolean"
                           },
                           "updatedById": {
                             "anyOf": [
@@ -16197,9 +16180,6 @@
                       "minLength": 1,
                       "maxLength": 100
                     },
-                    "aiContentConsent": {
-                      "type": "boolean"
-                    },
                     "updatedById": {
                       "anyOf": [
                         {
@@ -16629,9 +16609,6 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 100
-                    },
-                    "aiContentConsent": {
-                      "type": "boolean"
                     },
                     "updatedById": {
                       "anyOf": [
@@ -17116,9 +17093,6 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 100
-                    },
-                    "aiContentConsent": {
-                      "type": "boolean"
                     },
                     "updatedById": {
                       "anyOf": [
