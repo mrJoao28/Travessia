@@ -92,9 +92,12 @@ test('health público, sessão inválida, CSRF e cadastro na plataforma', async 
   await request('/api/auth/sign-up/email', '', 'POST', { name: 'Ana', email: 'csrf@example.invalid', password: testPassword }, 403, 'https://attacker.invalid');
   await request('/api/auth/sign-up/email', '', 'POST', { name: '  ', email: 'sem-nome@example.invalid', password: testPassword }, 400);
   await request('/api/auth/sign-up/email', '', 'POST', { name: 'A'.repeat(81), email: 'nome-longo@example.invalid', password: testPassword }, 400);
+  await request('/api/auth/sign-up/email', '', 'POST', { name: 'Ana', email: 'sem-consentimento@example.invalid', password: testPassword,
+    privacyConsent: false, aiContentConsent: false, consentVersion: '2026-12-06' }, 400);
   const email = `ana-${randomUUID()}@example.invalid`;
   const password = 'Abcd1234';
-  const created = await request('/api/auth/sign-up/email', '', 'POST', { name: '  Ana Costa  ', email, password, role: 'teacher' });
+  const created = await request('/api/auth/sign-up/email', '', 'POST', { name: '  Ana Costa  ', email, password, role: 'teacher',
+    privacyConsent: true, aiContentConsent: false, consentVersion: '2026-12-06' });
   const cookies = created.response.headers.getSetCookie();
   assert.ok(cookies.some(c => /HttpOnly/i.test(c) && /SameSite=Lax/i.test(c)));
   const cookie = cookies.map(c => c.split(';')[0]).join('; ');
@@ -105,8 +108,10 @@ test('health público, sessão inválida, CSRF e cadastro na plataforma', async 
   await request(`/v1/classrooms/${workshop}/members`, cookie, 'GET', undefined, 404);
   await request(`/v1/classrooms/${workshop}/invitations`, cookie, 'POST', {}, 404);
   const stored = await db.user.findUniqueOrThrow({ where: { email }, include: { accounts: true } });
+  assert.equal(stored.privacyConsent, true); assert.equal(stored.aiContentConsent, false); assert.equal(stored.consentVersion, '2026-12-06');
   assert.ok(stored.accounts.some(account => account.password && account.password !== password));
-  await request('/api/auth/sign-up/email', '', 'POST', { name: 'Ana Costa', email, password }, 422);
+  await request('/api/auth/sign-up/email', '', 'POST', { name: 'Ana Costa', email, password,
+    privacyConsent: true, aiContentConsent: false, consentVersion: '2026-12-06' }, 422);
   await request('/v1/classrooms', main, 'POST', { name: 'Teste' }, 403, 'https://attacker.invalid');
   await request('/v1/me/preferences', main, 'PATCH', { role: 'teacher' }, 400);
 });
@@ -160,6 +165,11 @@ test('perfis acadêmicos próprios: aluno e professor na mesma conta, campos par
   assert.equal(saved.student.registration, '2026001'); assert.equal(saved.teacher.teachings.length, 2);
   assert.equal(saved.name, 'Aluno e professor fictício'); assert.equal(saved.phone, '+55 92 90000-0000');
   assert.equal('userId' in saved.student, false); assert.equal('password' in saved, false);
+  const consented = (await request('/v1/me/profile', a, 'PATCH', { aiContentConsent: true })).json;
+  assert.equal(consented.aiContentConsent, true);
+  const revoked = (await request('/v1/me/profile', a, 'PATCH', { aiContentConsent: false })).json;
+  assert.equal(revoked.aiContentConsent, false);
+  assert.equal(await db.auditEvent.count({ where: { actorId: 'demo-student-1', action: { in: ['ai-content-consent.grant', 'ai-content-consent.revoke'] } } }), 2);
   assert.deepEqual((await request('/v1/me/profile', b)).json, beforeB);
   // Even a teacher of this student's classroom cannot inspect private academic/contact data.
   await request('/v1/users/demo-student-1/profile', main, 'GET', undefined, 404);
@@ -698,7 +708,7 @@ test('áudio privado: validação de bytes, A/B, preservação, referências cru
   await request(`${path}/strategy-plans/${plan.id}/remove`, main, 'POST', { expectedRevision: 2 });
   await request(newPath, a, 'GET', undefined, 404);
 });
-test('Gemini para apoios: envio mínimo, revisão, deduplicação, saída inválida e acesso revogado durante a geração', async () => {
+test('IA para apoios: envio mínimo, revisão, deduplicação, saída inválida e acesso revogado durante a geração', async () => {
   const classroom = (await request('/v1/classrooms', main, 'POST', { name: 'Turma de testes da assistência' })).json;
   const mission = (await request(`/v1/classrooms/${classroom.id}/missions`, main, 'POST', fixture)).json;
   const path = `/v1/missions/${mission.id}/ai-supports`;
@@ -958,7 +968,7 @@ test('IA indisponível clara; cota concorrente, deduplicação e revisão humana
   assert.ok(!providerInput.includes('example.invalid') && !providerInput.includes('Joao Felipe') && !providerInput.includes('Relato'));
   await request(`/v1/ai-generations/${generated.id}`, a, 'GET', undefined, 404);
   mission = (await request(`/v1/missions/${mission.id}`, main)).json;
-  assert.equal(mission.status, 'draft'); assert.equal(mission.publishedVersion, null); assert.equal(mission.draftVersion.source, 'gemini');
+  assert.equal(mission.status, 'draft'); assert.equal(mission.publishedVersion, null); assert.equal(mission.draftVersion.source, 'ai');
   const replay = (await request(`/v1/missions/${mission.id}/ai-drafts`, main, 'POST', input)).json;
   assert.equal(replay.id, generated.id); assert.equal(providerCalls, 1);
   await db.membership.update({ where: { userId_classroomId: { userId: mainId, classroomId: workshop } }, data: { active: false } });
@@ -990,6 +1000,8 @@ test('IA prepara rascunho de correção somente a pedido do professor e não pub
   };
   await request(endpoint, a, 'POST', input, 404);
   await request(endpoint, main, 'POST', { idempotencyKey: randomUUID() }, 400);
+  await request(endpoint, main, 'POST', input, 409);
+  await db.user.update({ where: { id: saved.userId }, data: { aiContentConsent: true, consentVersion: '2026-12-06' } });
   const generated = (await request(endpoint, main, 'POST', input)).json;
   assert.equal(generated.status, 'succeeded');
   assert.equal(generated.draft.scores[0].stepId, created.draftVersion.steps[0].id);
@@ -1260,7 +1272,7 @@ test('narração integral: quatro páginas preservadas, descrição IA separada 
     assert.deepEqual(draft.document, regenerated.document);
     assert.deepEqual(draft.document.map((p:{text:string})=>p.text),pages.map(p=>p.text));
     await request(`${path}/material-adaptations/${plan.id}/render`,main,'POST',{expectedRevision:draft.revision});
-    await worker.tick();assert.equal(audioCalls,1);assert.equal(aiCalls,3,'Gerar voz não chama Gemini novamente');
+    await worker.tick();assert.equal(audioCalls,1);assert.equal(aiCalls,3,'Gerar voz não chama IA novamente');
     assert.equal(spoken,materialNarration(draft.document));
     for(const p of pages){assert.ok(spoken.includes(p.text));assert.ok(spoken.includes(`Descrição visual da página ${p.page}.`));assert.ok(spoken.includes(`Fim da página ${p.page}.`));}
     assert.ok(spoken.indexOf('Fim da página 1.')<spoken.indexOf('Página 2 do original.'));

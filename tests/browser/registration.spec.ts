@@ -3,11 +3,13 @@ import AxeBuilder from "@axe-core/playwright";
 
 // Controlled transport exercises form recovery and accessibility; real account flows
 // are separately covered in browser-real/registration.spec.ts with PostgreSQL.
-async function fillAccount(page: import('@playwright/test').Page) {
+async function fillAccount(page: import('@playwright/test').Page, authorizeAi = false) {
   await page.getByLabel('Nome completo', { exact: true }).fill('Pessoa fictícia');
   await page.getByLabel('E-mail', { exact: true }).fill('cadastro-ui@example.invalid');
   await page.getByLabel('Senha', { exact: true }).fill('Abcd1234');
   await page.getByLabel('Confirmar senha', { exact: true }).fill('Abcd1234');
+  await page.getByLabel(/Li e concordo com o tratamento dos meus dados/).check();
+  if (authorizeAi) await page.getByLabel(/Autorizo que minhas produções textuais/).check();
 }
 
 test('cadastro mantém campos ao escolher espaço, opera por teclado e tem reflow', async ({ page }) => {
@@ -17,6 +19,8 @@ test('cadastro mantém campos ao escolher espaço, opera por teclado e tem reflo
   await fillAccount(page);
   await expect(page.getByLabel('Senha', { exact: true })).toHaveAttribute('minlength', '8');
   await expect(page.getByLabel('Confirmar senha', { exact: true })).toHaveAttribute('minlength', '8');
+  await expect(page.getByLabel(/Li e concordo com o tratamento dos meus dados/)).toBeChecked();
+  await expect(page.getByLabel(/Autorizo que minhas produções textuais/)).not.toBeChecked();
   await expect(page.locator('#register-password-help')).toHaveCount(0);
   await page.getByRole('radio', { name: 'Sou aluno', exact: true }).focus();
   await page.keyboard.press('ArrowRight');
@@ -56,6 +60,16 @@ test('senhas diferentes não chamam API; falha 429 preserva dados e foco', async
   await expect(page.getByLabel('E-mail')).toHaveValue('cadastro-ui@example.invalid');
   await expect(page.getByLabel('Senha', { exact: true })).toHaveValue('Abcd1234');
   expect(calls).toBe(1);
+});
+
+test('cadastro registra consentimento obrigatório e escolha opcional de IA', async ({ page }) => {
+  let payload: Record<string, unknown> | undefined;
+  await page.route('**/api/auth/sign-up/email', async route => { payload = route.request().postDataJSON(); await route.fulfill({ status: 200, json: { user: { id: 'consent-account' } } }); });
+  await page.route('**/api/auth/get-session', route => route.fulfill({ status: 200, json: { session: { id: 'session' }, user: { id: 'consent-account' } } }));
+  await page.goto('/cadastro'); await fillAccount(page, true);
+  await page.getByRole('button', { name: 'Criar minha conta', exact: true }).click();
+  await expect.poll(() => payload).toBeTruthy();
+  expect(payload).toMatchObject({ privacyConsent: true, aiContentConsent: true, consentVersion: '2026-12-06' });
 });
 
 test('conta confirmada não é cadastrada novamente se falhar a sessão', async ({ page }) => {

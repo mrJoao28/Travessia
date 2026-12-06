@@ -7,9 +7,10 @@
 - Etapas claras: https://www.w3.org/WAI/WCAG2/supplemental/patterns/o1p04-clear-steps/
 - Ajuda ao foco: https://www.w3.org/WAI/WCAG2/supplemental/objectives/o5-user-focus/
 - WCAG 2.2 e novos critérios: https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/
-- Google GenAI SDK: https://ai.google.dev/gemini-api/docs/libraries
-- Gemini structured output: https://ai.google.dev/gemini-api/docs/structured-output
-- Gemini termos e dados: https://ai.google.dev/gemini-api/terms
+- Together AI API e SDK: https://docs.together.ai/docs/introduction
+- Together AI structured outputs: https://docs.together.ai/docs/json-mode
+- Together AI privacidade: https://www.together.ai/privacy
+- Together AI termos de serviço: https://www.together.ai/terms-of-service
 - Supabase RLS: https://supabase.com/docs/guides/database/postgres/row-level-security
 - Supabase arquivos privados: https://supabase.com/docs/guides/storage/buckets/fundamentals
 
@@ -27,7 +28,7 @@ Quando chegar:
 4. Revisar possíveis conflitos e limitações, preservando objetivos de aprendizagem e escolhas individuais.
 5. Validar com estudantes e atualizar atividades/documentação com histórico.
 
-Não indexar automaticamente arquivos com dados pessoais como base de conhecimento do Gemini. Aprovar material e finalidade antes de qualquer envio externo.
+Não indexar automaticamente arquivos com dados pessoais como base de conhecimento da IA. Aprovar material e finalidade antes de qualquer envio externo.
 
 ## Pesquisa para materiais individuais (novembro de 2026)
 

@@ -2102,6 +2102,11 @@ body {
 .password-toggle { display: grid; place-items: center; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-left: 0; border-radius: 0 0.65rem 0.65rem 0; min-width: 3rem; min-height: 3rem; cursor: pointer; }
 .password-control + .small { margin: 0.35rem 0 0; }
 .registration-login, .registration-later { text-align: center; }
+.registration-consent { border: 1px solid var(--border); border-radius: .75rem; padding: 1rem; }
+.registration-consent legend { font-weight: 700; padding-inline: .25rem; }
+.registration-consent .check + .check { margin-top: .75rem; }
+.document-page { width: min(100% - 2rem, 52rem); margin: 2rem auto; padding: clamp(1rem, 3vw, 2.5rem); background: var(--surface); border-radius: 1rem; }
+.document-page h2 { margin-top: 2rem; }
 .welcome-shell { max-width: 48rem; margin-inline: auto; padding: clamp(1rem, 4vw, 3rem); }
 .welcome-shell > .brand { display: inline-block; margin-bottom: 1.5rem; }
 .welcome-card { padding: clamp(1.25rem, 4vw, 3rem); }
