@@ -905,6 +905,24 @@ nav a:hover,
   margin: 0.5rem 0 0;
   overflow-wrap: anywhere;
 }
+.mission-delete-warning {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--terracotta);
+  border-left-width: 0.35rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--terracotta) 8%, var(--surface));
+  color: var(--text);
+}
+.mission-delete-warning h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.mission-delete-warning p { margin: 0.5rem 0; }
+.mission-delete-warning ul { margin: 0.5rem 0; padding-left: 1.4rem; }
+.mission-delete-warning li { margin-block: 0.25rem; }
+.mission-delete-warning [role="alert"] { font-weight: 650; }
+.mission-delete-warning-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+.mission-delete-warning-actions > .button { flex: 1 1 12rem; min-height: 2.75rem; white-space: normal; }
+.mission-delete-warning-actions > .button-danger { border-color: var(--terracotta); background: var(--terracotta); color: white; }
+.mission-delete-warning-actions > .button-danger:hover { filter: brightness(0.9); }
 .classroom-choice-list,
 .classroom-management-list {
   margin-block: 1rem 0;

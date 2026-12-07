@@ -1005,6 +1005,26 @@ test('IA prepara rascunho de correção somente a pedido do professor e não pub
   assert.equal(finalized.status, 'reviewed'); assert.equal(finalized.feedback.length, 1);
   runtime.service.ai.feedbackProvider = undefined; config.aiEnabled = false;
 });
+test('docente exclui atividade permanentemente e o servidor remove entregas, feedback e relatos vinculados', async () => {
+  const created = (await request(`/v1/classrooms/${workshop}/activities`, main, 'POST', fixture)).json;
+  const activityPath = `/v1/activities/${created.id}`;
+  await request(`${activityPath}/publish`, main, 'POST', { versionId: created.draftVersion.id, reviewed: true });
+  const stepId = created.draftVersion.steps[0].id;
+  const saved = (await request(`${activityPath}/submissions`, a, 'POST', { versionId: created.draftVersion.id,
+    content: 'Resposta fictícia antes da exclusão.', completedStepIds: [stepId], currentStepId: stepId,
+    status: 'submitted', expectedRevision: 0 })).json;
+  await request(`/v1/submissions/${saved.id}/feedback`, main, 'POST', { content: 'Feedback fictício antes da exclusão.', scores: [{ stepId, points: 8, comment: '' }] });
+  const barrier = await db.barrierReport.create({ data: { stepId, userId: 'demo-student-1', description: 'Relato fictício antes da exclusão.' } });
+
+  const deleted = await request(activityPath, main, 'DELETE');
+  assert.deepEqual(deleted.json, { deleted: true });
+  assert.equal(await db.mission.count({ where: { id: created.id } }), 0);
+  assert.equal(await db.missionVersion.count({ where: { missionId: created.id } }), 0);
+  assert.equal(await db.submission.count({ where: { id: saved.id } }), 0);
+  assert.equal(await db.feedback.count({ where: { submissionId: saved.id } }), 0);
+  assert.equal(await db.barrierReport.count({ where: { id: barrier.id } }), 0);
+  assert.equal(await db.auditEvent.count({ where: { actorId: mainId, action: 'mission.delete', resourceId: created.id } }), 1);
+});
 test('materiais individuais: fila, revisão, cache, IA mínima e arquivos privados A/B', { timeout: 30000 }, async () => {
   const created = (await request(`/v1/classrooms/${workshop}/missions`, main, 'POST', fixture)).json;
   const versionId = created.draftVersion.id, path = `/v1/missions/${created.id}`;
