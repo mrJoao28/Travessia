@@ -90,8 +90,8 @@ export async function api<K extends keyof ApiOperations>(
       AI_TIMEOUT: "O Gemini demorou demais. Confira o estado do rascunho antes de tentar com menos material.",
     };
     const operationErrors: Record<string, string> = {
-      MISSION_DELETE_BLOCKED:
-        "Esta atividade possui entregas, relatos ou arquivos. Use Arquivar atividade para preservar o histórico.",
+      MISSION_STORAGE_DELETE_FAILED:
+        "Não foi possível remover os arquivos vinculados. Nenhum dado da atividade foi apagado. Tente novamente ou peça ajuda ao suporte.",
       GROUP_LEADER_ADD_ONLY:
         "Como líder, você pode adicionar pessoas à equipe. Para remover alguém ou mudar o nome e a liderança, peça autorização ao professor.",
       GROUP_HAS_SUBMISSIONS:

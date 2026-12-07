@@ -234,36 +234,40 @@ test("proprietário arquiva turma e consulta o histórico preservado", async ({ 
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
 });
 
-test("docente exclui atividade sem histórico e mantém acesso às entregas", async ({ page }) => {
+test("docente confirma com clareza a exclusão permanente do histórico da atividade", async ({ page }) => {
   await fixture(page, "teacher");
   await page.goto("/professor?turma=test-classroom");
   const deliveries = page.getByRole("link", { name: "Ver entregas da atividade", exact: true });
   await expect(deliveries).toHaveAttribute("href", "/professor/entregas?atividade=test-mission&turma=test-classroom");
   await page.locator(".mission-more-actions > summary").click();
   await expect(page.getByRole("button", { name: "Excluir atividade", exact: true })).toBeVisible();
-  page.once("dialog", dialog => dialog.accept());
   const request = page.waitForRequest(candidate => candidate.url().endsWith("/api/v1/activities/test-mission") && candidate.method() === "DELETE");
   await page.getByRole("button", { name: "Excluir atividade", exact: true }).click();
+  const warning = page.getByRole("region", { name: "Exclusão permanente" });
+  await expect(warning).toContainText("respostas, rascunhos e arquivos enviados pelos alunos");
+  await expect(warning).toContainText("feedback, notas, validações e relatos de barreiras");
+  await expect(warning).toContainText("Essa ação não pode ser desfeita.");
+  await warning.getByRole("button", { name: "Excluir atividade e histórico" }).click();
   await request;
   await expect(page.getByText("Atividade excluída.", { exact: true })).toBeVisible();
 });
 
-test("docente recebe o motivo correto quando a exclusão da atividade é bloqueada por histórico", async ({ page }) => {
+test("docente vê quando os arquivos não puderam ser removidos e os dados foram preservados", async ({ page }) => {
   await fixture(page, "teacher");
   await page.route("**/api/v1/activities/test-mission", async route => {
     if (route.request().method() === "DELETE") {
-      await route.fulfill({ status: 409, json: { code: "MISSION_DELETE_BLOCKED", message: "Esta atividade possui histórico ou arquivos. Use Arquivar atividade para preservá-los." } });
+      await route.fulfill({ status: 503, json: { code: "MISSION_STORAGE_DELETE_FAILED", message: "Não foi possível remover os arquivos vinculados. Nenhum dado da atividade foi apagado." } });
       return;
     }
     await route.fallback();
   });
   await page.goto("/professor?turma=test-classroom");
   await page.locator(".mission-more-actions > summary").click();
-  page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Excluir atividade", exact: true }).click();
+  await page.getByRole("button", { name: "Excluir atividade e histórico" }).click();
   const deleteError = page.locator(".mission-delete-action-item [role=alert]");
-  await expect(deleteError).toContainText("Esta atividade possui entregas, relatos ou arquivos.");
-  await expect(deleteError).toContainText("Use Arquivar atividade para preservar o histórico.");
+  await expect(deleteError).toContainText("Não foi possível remover os arquivos vinculados.");
+  await expect(deleteError).toContainText("Nenhum dado da atividade foi apagado.");
 });
 
 test("rascunho aguarda confirmação, bloqueia edição concorrente e preserva texto no conflito", async ({
