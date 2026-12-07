@@ -12,7 +12,7 @@ import { getProfile, updateProfile } from './profiles.js';
 import { LearningService, learnerPlans, allowedFormats } from './learning.js';
 import { verifySupportAudio } from './support-audio.js';
 import { StrategyService } from './strategies.js';
-import { copyMaterialFiles } from './material-files.js';
+import { copyMaterialFiles, removeMaterialFiles } from './material-files.js';
 import { MATERIAL_DRAFT_RETENTION_MS, publishedMaterialExpiry } from './material-limits.js';
 import { publishDraft } from './draft-events.js';
 
@@ -346,12 +346,35 @@ export class ProductService {
         }
         if (op === 'deleteMission') {
           if (member.role !== 'teacher') return missing();
-          const [submissions, barriers, files] = await Promise.all([
-            tx.submission.count({ where: { version: { missionId: id } } }),
-            tx.barrierReport.count({ where: { step: { version: { missionId: id } } } }),
-            tx.material.count({ where: { version: { missionId: id }, storagePath: { not: null } } }),
+          const [materials, sources, adaptations] = await Promise.all([
+            tx.material.findMany({ where: { version: { missionId: id }, storagePath: { not: null } }, select: { storagePath: true } }),
+            tx.materialSource.findMany({ where: { version: { missionId: id } }, select: { id: true } }),
+            tx.materialAdaptation.findMany({ where: { version: { missionId: id } }, select: { id: true } }),
           ]);
-          if (submissions || barriers || files) return fail(409, 'MISSION_DELETE_BLOCKED', 'Esta atividade possui histórico ou arquivos. Use Arquivar atividade para preservá-los.');
+          const storagePaths = [...new Set(materials.flatMap(({ storagePath }) => storagePath ? [storagePath] : []))];
+          if (storagePaths.length) {
+            if (!this.config.storageKey || !this.config.storageURL) return fail(503, 'MISSION_STORAGE_DELETE_FAILED', 'Não foi possível remover os arquivos vinculados. Nenhum dado da atividade foi apagado.');
+            const storageOrigin = new URL(this.config.storageURL);
+            if (storageOrigin.protocol !== 'https:' || storageOrigin.origin !== this.config.storageURL || storagePaths.some(path => !path || path.startsWith('/') || path.split('/').some(part => !part || part === '.' || part === '..'))) {
+              return fail(503, 'MISSION_STORAGE_DELETE_FAILED', 'Não foi possível remover os arquivos vinculados. Nenhum dado da atividade foi apagado.');
+            }
+            try {
+              for (let offset = 0; offset < storagePaths.length; offset += 1000) {
+                const response = await fetch(`${this.config.storageURL}/storage/v1/object/travessia-private`, {
+                  method: 'DELETE',
+                  headers: { apikey: this.config.storageKey, Authorization: `Bearer ${this.config.storageKey}`, 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ prefixes: storagePaths.slice(offset, offset + 1000) }),
+                });
+                if (!response.ok) throw new Error('Storage deletion failed');
+              }
+            } catch {
+              return fail(503, 'MISSION_STORAGE_DELETE_FAILED', 'Não foi possível remover os arquivos vinculados. Nenhum dado da atividade foi apagado.');
+            }
+          }
+          await Promise.all([...sources, ...adaptations].map(({ id: materialId }) => removeMaterialFiles(materialId)));
+          await tx.aiGeneration.deleteMany({ where: { missionId: id } });
+          await tx.barrierReport.deleteMany({ where: { step: { version: { missionId: id } } } });
+          await tx.submission.deleteMany({ where: { version: { missionId: id } } });
           // Clear the activity's pointers to its versions first. The versions
           // belong to the activity and are removed by the cascading relation;
           // keeping these reverse foreign keys set can block that cascade.

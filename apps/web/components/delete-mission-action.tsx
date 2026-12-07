@@ -16,11 +16,10 @@ export function DeleteMissionAction({
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
 
   async function remove() {
-    if (pending || !window.confirm(
-      `Excluir definitivamente “${missionTitle}” da turma “${classroomName}”? Só é possível excluir atividades sem entregas, relatos ou arquivos. Se houver histórico, use Arquivar atividade.`,
-    )) return;
+    if (pending) return;
 
     setPending(true);
     setError("");
@@ -36,10 +35,26 @@ export function DeleteMissionAction({
 
   return (
     <div className="mission-delete-action-item">
-      <button type="button" className="button button-outline" disabled={pending} onClick={() => void remove()}>
-        {pending ? "Excluindo…" : "Excluir atividade"}
+      <button type="button" className="button button-outline" disabled={pending} aria-expanded={confirming} aria-controls={`delete-warning-${missionId}`} onClick={() => { setError(""); setConfirming(value => !value); }}>
+        Excluir atividade
       </button>
-      {error && <p role="alert">{error}</p>}
+      {confirming && <section className="mission-delete-warning" id={`delete-warning-${missionId}`} aria-labelledby={`delete-warning-title-${missionId}`}>
+        <h3 id={`delete-warning-title-${missionId}`}>Exclusão permanente</h3>
+        <p>A atividade <strong>“{missionTitle}”</strong> da turma <strong>“{classroomName}”</strong> e todo o histórico vinculado serão apagados. Essa ação não pode ser desfeita.</p>
+        <ul>
+          <li>respostas, rascunhos e arquivos enviados pelos alunos;</li>
+          <li>feedback, notas, validações e relatos de barreiras;</li>
+          <li>equipes, participações e configurações dessa atividade;</li>
+          <li>materiais e arquivos de apoio vinculados.</li>
+        </ul>
+        <p>Esses dados deixarão de estar disponíveis para você e para os alunos. Se precisar consultar o histórico depois, cancele e arquive a atividade.</p>
+        {error && <p role="alert">{error}</p>}
+        <div className="mission-delete-warning-actions">
+          <button type="button" className="button button-outline" disabled={pending} onClick={() => setConfirming(false)}>Cancelar</button>
+          <button type="button" className="button button-danger" disabled={pending} onClick={() => void remove()}>{pending ? "Excluindo atividade e histórico…" : "Excluir atividade e histórico"}</button>
+        </div>
+      </section>}
+      {error && !confirming && <p role="alert">{error}</p>}
     </div>
   );
 }
