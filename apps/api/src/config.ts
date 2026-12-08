@@ -17,6 +17,8 @@ function value<T>(schema: z.ZodType<T>, env: NodeJS.ProcessEnv, name: string): T
 }
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env) {
+  // Validamos configurações logo na inicialização para falhar com o nome da
+  // variável incorreta, sem expor seu valor ou deixar o serviço instável.
   const origin = value(z.url(), env, 'TRUSTED_WEB_ORIGIN');
   const baseURL = value(z.url(), env, 'BETTER_AUTH_URL');
   // Production images can be tested on loopback without changing NODE_ENV.

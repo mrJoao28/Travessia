@@ -40,6 +40,7 @@ export class LearningService {
       if (op === 'updateLearningNeeds') {
         const { expectedRevision, ...data } = body as Body<'updateLearningNeeds'>;
         const old = await tx.learningNeeds.findUnique({ where: { userId } });
+        // A revisão impede que uma aba antiga sobrescreva escolhas mais novas.
         if ((old?.revision ?? 0) !== expectedRevision) return fail(409, 'REVISION_CONFLICT', 'Suas escolhas mudaram. Recarregue antes de salvar.');
         const saved = await tx.learningNeeds.upsert({ where: { userId }, create: { userId, ...data }, update: { ...data, revision: { increment: 1 } } });
         // A revised profile never silently broadens an earlier sharing permission.

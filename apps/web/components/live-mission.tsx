@@ -73,6 +73,8 @@ export function LiveMission({
   useEffect(() => {
     let active = true;
     setLoading(true);
+    // Carrega atividade, tentativas e equipe juntas para evitar montar a etapa
+    // com informações parciais que ainda estão chegando do servidor.
     Promise.all([api("mission", { params: { id } }), pages("submissions", id), api("groups", { params: { id } })])
       .then(([value, deliveries, groups]) => {
         if (!active) return;
@@ -167,6 +169,8 @@ export function LiveMission({
     const version = mission?.publishedVersion;
     const step = version?.steps[index];
     if (role !== "aluno" || !dirty || !version || !step) return;
+    // Cópia local de recuperação associada à versão e revisão. Assim, um rascunho
+    // antigo não substitui uma versão mais recente que já esteja no servidor.
     setLocalSaved(storeStudentDraft(recoveryKey, {
       versionId: version.id, revision: submission?.revision ?? 0,
       content, stepResponses: { ...stepResponses, [step.id]: content }, completed, stepId: step.id,

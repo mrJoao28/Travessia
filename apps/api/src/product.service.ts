@@ -83,11 +83,14 @@ function validCodeResponse(interaction: unknown, response: string, required: boo
 const instructorRoles = ['teacher', 'monitor'] as const;
 const classroomRoles = ['student', ...instructorRoles] as const;
 export async function membership(tx: Tx, userId: string, classroomId: string, teacher = false) {
+  // Resolve o vínculo ativo no banco; o papel declarado no cliente não autoriza ações.
   const member = await tx.membership.findFirst({ where: { userId, classroomId, active: true,
     role: teacher ? { in: [...instructorRoles] } : { in: [...classroomRoles] } } });
   return member ?? missing();
 }
 export async function scopedMission(tx: Tx, userId: string, id: string, teacher = false, requireActiveClassroom = false) {
+  // A busca já restringe a atividade às turmas da pessoa. Depois, alunos não
+  // recebem rascunhos nem acessam turmas arquivadas.
   const row = await tx.mission.findFirst({ where: { id, classroom: {
     memberships: { some: { userId, active: true, role: teacher ? { in: [...instructorRoles] } : { in: [...classroomRoles] } } },
     ...(requireActiveClassroom ? { archivedAt: null } : {}),
@@ -123,6 +126,8 @@ export class ProductService {
   constructor(readonly db: PrismaClient, readonly config: Config, provider?: DraftProvider) { this.ai = new AiService(db, config, provider); }
 
   async execute(op: Operation, userId: string, p: Record<string, string>, body: unknown, query: unknown): Promise<unknown> {
+    // Encaminha operações especializadas; cada serviço verifica autorização
+    // com a sessão e os vínculos lidos do banco antes de alterar dados.
     if (op in materialRoutes) return new MaterialService(this.db, this.config).execute(op, userId, p, body, query);
     const id = p.id;
     const paging = query as Paging;
@@ -346,6 +351,8 @@ export class ProductService {
         }
         if (op === 'deleteMission') {
           if (member.role !== 'teacher') return missing();
+          // Primeiro removemos objetos externos do Storage. Se essa etapa falha,
+          // interrompemos antes de apagar respostas e registros no PostgreSQL.
           const [materials, sources, adaptations] = await Promise.all([
             tx.material.findMany({ where: { version: { missionId: id }, storagePath: { not: null } }, select: { storagePath: true } }),
             tx.materialSource.findMany({ where: { version: { missionId: id } }, select: { id: true } }),

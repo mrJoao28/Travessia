@@ -1,6 +1,8 @@
 /** Núcleo de autorização: receba identidade validada e vínculos lidos do banco.
  * Não use claims, papéis ou vínculos enviados pelo navegador como fonte de verdade.
  * Este módulo não implementa autenticação nem substitui guards e filtros SQL.
+ * A função abaixo centraliza regras puras para facilitar testes; cada endpoint
+ * ainda precisa buscar vínculos e recursos reais antes de chamá-la.
  */
 export type Actor = { id: string };
 export type Membership = { userId: string; classroomId: string; role: 'teacher' | 'student' | 'monitor' };
@@ -14,6 +16,8 @@ export function canAccess(
   resource: Resource,
 ): boolean {
   if (!actor?.id || !resource.classroomId || !resource.ownerId) return false;
+  // O papel vale apenas dentro da turma do recurso: alguém pode ser docente
+  // em uma turma e estudante em outra.
   const membership = memberships.find(m => m.userId === actor.id && m.classroomId === resource.classroomId);
   if (!membership) return false;
   switch (action) {

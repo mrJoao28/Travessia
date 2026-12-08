@@ -25,6 +25,8 @@ export async function api<K extends keyof ApiOperations>(
     signal?: AbortSignal;
   } = {},
 ): Promise<ApiResponse<K>> {
+  // Rotas e métodos são gerados a partir do OpenAPI, evitando manter uma lista
+  // manual que poderia divergir dos endpoints implementados pela API.
   const serialized =
     options.body === undefined ? undefined : JSON.stringify(options.body);
   const maxBytes = operation === "uploadMaterialSource" ? PDF_UPLOAD_BODY_BYTES : operation === "editMaterial" ? PDF_EDIT_BODY_BYTES : ["createStrategyPlan", "updateStrategyPlan", "saveSubmission"].includes(operation) ? 2 * 1024 * 1024 : 64 * 1024;
@@ -133,6 +135,8 @@ const pageCache = new Map<string, { expiresAt: number; promise: Promise<unknown[
 export async function pages<
   K extends "classrooms" | "missions" | "submissions" | "barriers" | "members" | "invitations" | "strategyRecipients" | "sharedLearningNeeds",
 >(operation: K, id?: string, query?: ApiOperations[K]["query"]) {
+  // Percorre páginas em ordem e mantém um cache curto para que componentes
+  // montados juntos não repitam a mesma consulta ao servidor.
   const cacheKey = JSON.stringify([operation, id ?? "", query ?? {}]);
   const cached = pageCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return cached.promise as Promise<ApiResponse<K>["items"]>;

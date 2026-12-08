@@ -35,6 +35,8 @@ export const interactionLabels: Record<InteractionType, string> = {
 export const commonCodeLanguages = ["C", "C++", "C#", "Go", "HTML", "Java", "JavaScript", "Kotlin", "PHP", "Python", "R", "Ruby", "Rust", "SQL", "Swift", "TypeScript"] as const;
 
 export function interactionSummary(interaction: ActivityInteraction) {
+  // A mesma descrição é reutilizada no editor do docente e na atividade do
+  // estudante para explicar o formato antes de responder.
   switch (interaction.type) {
     case "written": return "O aluno escreve uma resposta livre. O professor revisa e comenta.";
     case "short_text": return "O aluno responde com um texto curto, de até 1.000 caracteres.";
@@ -56,6 +58,8 @@ export function interactionSummary(interaction: ActivityInteraction) {
 export const defaultInteraction: ActivityInteraction = { type: "written" };
 
 export function readAnswerList(value: string | undefined, expectedLength?: number) {
+  // Respostas estruturadas são JSON em texto. Dados antigos inválidos viram
+  // uma lista vazia para não impedir a pessoa de continuar editando.
   let answers: string[] = [];
   try {
     const parsed: unknown = JSON.parse(value ?? "[]");

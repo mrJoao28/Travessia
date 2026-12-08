@@ -29,6 +29,8 @@ export function ActivityInteractionEditor({
   }
 
   function changeType(nextType: ActivityInteraction["type"]) {
+    // Cada formato mantém apenas os campos que usa; opções antigas não devem
+    // reaparecer se o professor mudar o tipo de resposta.
     const nextOptions = nextType === "true_false"
       ? ["true", "false"]
       : nextType === "single_choice" || nextType === "multiple_choice"
@@ -47,6 +49,8 @@ export function ActivityInteractionEditor({
     const nextOptions = [...options];
     const previousOption = nextOptions[index];
     nextOptions[index] = nextOption;
+    // A chave de resposta usa o texto da alternativa, então também acompanha
+    // a edição desse texto.
     update({
       options: nextOptions,
       answerKey: answerKey.map(answer => answer === previousOption ? nextOption : answer),
