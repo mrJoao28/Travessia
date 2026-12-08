@@ -35,6 +35,8 @@ export function DeleteMissionAction({
 
   return (
     <div className="mission-delete-action-item">
+      {/* O aviso explica o impacto antes da confirmação. A autorização real é
+          feita novamente pela API e não depende deste controle visual. */}
       <button type="button" className="button button-outline" disabled={pending} aria-expanded={confirming} aria-controls={`delete-warning-${missionId}`} onClick={() => { setError(""); setConfirming(value => !value); }}>
         Excluir atividade
       </button>

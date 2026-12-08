@@ -207,8 +207,12 @@ export class AiService {
     });
   }
   async generate(userId: string, missionId: string, input: Body<'generate'>) {
+    // Reserva idempotente em transação: repetir a mesma chave consulta a
+    // geração existente em vez de iniciar outra chamada ao provedor.
     const reserved = await serial(this.db, async tx => {
       const { row } = await scopedMission(tx, userId, missionId, true);
+      // A geração usa objetivos e materiais escolhidos pelo docente; entregas
+      // e relatos privados dos estudantes não entram neste fluxo.
       if (!this.config.aiEnabled) return fail(503, 'AI_UNAVAILABLE', 'Geração indisponível. Você pode editar a missão manualmente.');
       if (row.status === 'archived') return fail(409, 'MISSION_ARCHIVED', 'Missão arquivada.');
       const inputHash = digest(JSON.stringify({ materialIds: [...input.materialIds].sort(), objectives: input.objectives }));
@@ -247,6 +251,8 @@ export class AiService {
       return await serial(this.db, async tx => {
         const { row } = await scopedMission(tx, userId, missionId, true);
         const current = await tx.aiGeneration.findUniqueOrThrow({ where: { id: generation.id } });
+        // Se a atividade mudou enquanto a IA respondia, preservamos o trabalho
+        // atual. A saída aprovada aqui ainda é somente um rascunho.
         if (current.status !== 'running' || current.expiresAt <= new Date() || row.status === 'archived' || row.draftVersionId !== expectedDraft) return fail(409, 'GENERATION_CONFLICT', 'Missão alterada durante a geração. Nenhum rascunho foi substituído.');
         const version = await createVersion(tx, missionId, draft, 'gemini');
         await tx.mission.update({ where: { id: missionId }, data: { draftVersionId: version.id } });

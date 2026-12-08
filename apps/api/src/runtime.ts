@@ -50,6 +50,8 @@ function requestBodyLimit({ path, method }: Request) {
 }
 
 export async function createApplication(db: PrismaClient, config: Config, provider?: DraftProvider) {
+  // Este ponto conecta autenticação, validação HTTP e serviços de domínio.
+  // Cada rota descrita no contrato vira um padrão de URL usado pelo dispatcher.
   const runtime: ProductRuntime = { handle: async () => { throw new Error('Runtime not initialized'); } };
   const app = await NestFactory.create<NestExpressApplication>(AppModule.register(runtime), { bodyParser: false, logger: false, abortOnError: false });
   const express = app.getHttpAdapter().getInstance();
@@ -167,6 +169,8 @@ export async function createApplication(db: PrismaClient, config: Config, provid
   });
   runtime.handle = async (req, res) => {
     try {
+      // O contrato valida método, parâmetros, corpo, consulta e resposta; rotas
+      // privadas também exigem uma sessão ativa antes de chegar ao serviço.
       const match = mapped.find(m => (m.route.method.toUpperCase() === req.method || m.name === 'materialAsset' && req.method === 'HEAD' && m.route.method.toUpperCase() === 'GET') && m.regexes.some(regex => regex.test(req.path)));
       if (!match) return missing();
       const values = match.regexes.find(regex => regex.test(req.path))!.exec(req.path)!;

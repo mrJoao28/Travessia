@@ -46,6 +46,8 @@ export function ActivityInteractionResponse({
     </div>;
   }
   function updateCode(next: Partial<typeof codeAnswer>) {
+    // A resposta fica armazenada como texto estruturado para revisão; o código
+    // enviado pelo estudante nunca é executado pela plataforma.
     onChange(JSON.stringify({ ...codeAnswer, ...next }));
   }
 

@@ -1,3 +1,8 @@
+/*
+ * Folha global do Travessia: base visual, componentes compartilhados e estilos
+ * das telas de aluno, professor, autenticação e prévia. Os blocos responsivos
+ * indicam quais áreas recebem ajustes para telas menores e texto ampliado.
+ */
 @import "../../../packages/design-tokens/tokens.css";
 * {
   box-sizing: border-box;
@@ -93,6 +98,7 @@ p {
 svg {
   max-width: 100%;
 }
+/* Acessibilidade global: texto para leitor de tela e atalho para pular conteúdo. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -121,6 +127,7 @@ svg {
   height: 1.5rem;
   flex: 0 0 1.5rem;
 }
+/* Estrutura autenticada: navegação lateral e área principal de trabalho. */
 .shell {
   display: grid;
   grid-template-columns: 15.5rem minmax(0, 1fr);
@@ -223,6 +230,7 @@ nav a:hover,
   font-size: 0.65rem;
   letter-spacing: 0.23em;
 }
+/* Cabeçalho e conteúdo das páginas de aluno e professor. */
 .workspace {
   min-width: 0;
   padding: 1.4rem 2rem 0;
@@ -282,6 +290,7 @@ nav a:hover,
   font-size: 1.15rem;
   margin-bottom: 0;
 }
+/* Preferências de leitura, contraste e tema no cabeçalho e menu móvel. */
 .preferences {
   width: auto;
 }
@@ -397,6 +406,7 @@ nav a:hover,
 .preferences-panel .small {
   margin: 0.8rem 0 0;
 }
+/* Menu da conta no cabeçalho: perfil, troca de espaço e saída. */
 .account {
   position: relative;
 }
@@ -423,6 +433,7 @@ nav a:hover,
   border-radius: 0.7rem;
   padding: 1rem;
 }
+/* Início do aluno e retomada de atividade: resumo e progresso por etapas. */
 .mission-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
@@ -510,6 +521,7 @@ nav a:hover,
   display: block;
   max-width: 7rem;
 }
+/* Ações reutilizadas pelo site: grupos de botões e links de navegação. */
 .actions {
   display: flex;
   align-items: center;
@@ -578,6 +590,7 @@ nav a:hover,
   background: var(--surface);
   padding-inline: 0.3rem;
 }
+/* Cartões e conteúdo das páginas autenticadas, incluindo o percurso do aluno. */
 .content-grid {
   display: grid;
   grid-template-columns: minmax(0, 2.42fr) minmax(0, 1fr);
@@ -717,6 +730,7 @@ nav a:hover,
 .footer {
   padding: 1rem 0;
 }
+/* Formulários compartilhados por login, perfil, atividades e configurações. */
 .form-stack {
   display: grid;
   gap: 1rem;
@@ -742,6 +756,7 @@ nav a:hover,
   min-height: 8rem;
   resize: vertical;
 }
+/* Perfil da conta: dados, preferências e configurações do estudante. */
 .profile-sections { display: grid; gap: 1.5rem; margin-top: 1.5rem; max-width: 60rem; min-width: 0; overflow-wrap: anywhere; }
 .profile-sections > section { min-width: 0; }
 .profile-fields { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1rem; }
@@ -750,6 +765,7 @@ nav a:hover,
 .teaching-row { min-width: 0; border: 1px solid var(--muted); border-radius: .5rem; padding: 1rem; display: grid; gap: .75rem; }
 .teaching-row legend { font-weight: 600; padding: 0 .4rem; }
 .profile-form button { justify-self: start; }
+/* Estratégias e apoios: catálogo, seleção e prévia do material adaptado. */
 .strategy-fields { min-width: 0; border: 0; padding: 0; margin: 0; }
 .strategy-fields > legend { font-weight: 600; margin-bottom: .6rem; }
 .strategy-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, .55fr); gap: 1.25rem; align-items: start; }
@@ -786,6 +802,7 @@ nav a:hover,
   gap: 1rem;
   align-items: start;
 }
+/* Listas de turmas, atividades, entregas e cartões relacionados. */
 .card-list {
   display: grid;
   gap: 1rem;
@@ -923,6 +940,7 @@ nav a:hover,
 .mission-delete-warning-actions > .button { flex: 1 1 12rem; min-height: 2.75rem; white-space: normal; }
 .mission-delete-warning-actions > .button-danger { border-color: var(--terracotta); background: var(--terracotta); color: white; }
 .mission-delete-warning-actions > .button-danger:hover { filter: brightness(0.9); }
+/* Turmas: escolha de contexto, participantes, convites e histórico arquivado. */
 .classroom-choice-list,
 .classroom-management-list {
   margin-block: 1rem 0;
@@ -1052,6 +1070,7 @@ nav a:hover,
 .classroom-choice-card .classroom-card-copy > :last-child {
   margin-bottom: 0;
 }
+/* Cartões de atividade do professor e suas ações de edição e acompanhamento. */
 .card-list .mission-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(min(100%, 18rem), min(36%, 30rem));
@@ -1192,6 +1211,7 @@ nav a:hover,
   border-radius: 0 0 0.75rem 0.75rem;
   background: var(--surface);
 }
+/* Formatos de resposta: configuração do professor e área de interação do aluno. */
 .interaction-authoring {
   gap: 0.85rem;
   min-width: 0;
@@ -1382,6 +1402,7 @@ nav a:hover,
 .editor-step legend {
   font-weight: 600;
 }
+/* Avisos de contexto, exemplos de leitura e mensagens do site. */
 .preview-banner,
 .notice {
   border-left: 3px solid var(--primary);
@@ -1406,6 +1427,7 @@ nav a:hover,
 .example p {
   margin-top: 1rem;
 }
+/* Autenticação: login, cadastro e recuperação de senha. */
 .login-shell {
   min-height: 100vh;
   display: grid;
@@ -1434,6 +1456,7 @@ nav a:hover,
 .login-form h2 {
   font-size: 2rem;
 }
+/* Preferências do usuário: foco sem decoração, espaçamento ampliado e alto contraste. */
 [data-focus="true"] .decorative {
   display: none;
 }
@@ -1453,6 +1476,7 @@ nav a:hover,
 [data-contrast="true"] .current-lesson {
   background: var(--sage) !important;
 }
+/* Ajustes de tela larga e dos breakpoints que reorganizam o percurso do aluno. */
 @media (min-width: 1600px) {
   .workspace {
     padding-inline: 1.5rem;
@@ -1703,6 +1727,7 @@ nav a:hover,
     padding: 1rem;
   }
 }
+/* Acessibilidade do sistema: respeita redução de movimento e cores forçadas. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1726,6 +1751,7 @@ nav a:hover,
     display: none;
   }
 }
+/* Faixa de contexto da turma e avisos de demonstração nas páginas de trabalho. */
 .context-bar {
   display: flex;
   justify-content: space-between;
@@ -1746,6 +1772,7 @@ nav a:hover,
   border-bottom: 1px solid var(--border);
   padding: 0.5rem 0;
 }
+/* Seletores de turma usados para filtrar listas e escolher o contexto ativo. */
 .classroom-selector {
   display: grid;
   gap: 0.5rem;
@@ -1761,6 +1788,7 @@ nav a:hover,
   border-radius: 0.5rem;
   padding: 0.5rem;
 }
+/* Conteúdo do editor e respostas do aluno preservam quebras de linha. */
 .editor-fields {
   border: 0;
   padding: 0;
@@ -1771,6 +1799,7 @@ nav a:hover,
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* Citações usadas em instruções, materiais didáticos e devolutivas. */
 blockquote {
   margin: 1rem 0;
   border-left: 3px solid var(--primary);
@@ -1832,6 +1861,7 @@ body {
     grid-template-columns: minmax(0, 1fr) 9rem auto;
   }
 }
+/* Marcas de apoio no login/cadastro e mensagens de validação dos formulários. */
 .network-brand {
   margin: auto 0.6rem 1.5rem;
   padding-top: 2rem;
@@ -1896,6 +1926,7 @@ body {
   margin: -0.45rem 0;
   text-align: right;
 }
+/* Estados de erro e confirmação nas telas de autenticação e recuperação. */
 .auth-feedback {
   margin: 1rem 0;
   padding: 1rem;
@@ -1925,6 +1956,7 @@ body {
 .form-stack textarea:focus-visible {
   border-color: var(--primary);
 }
+/* Painel inicial do professor: reorganiza o resumo quando a pessoa reduz distrações. */
 [data-focus="true"] .teacher-overview {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -2005,7 +2037,7 @@ body {
 .form-stack audio { max-width: 100%; width: 100%; }
 .form-stack input[type="file"] { max-width: 100%; min-width: 0; }
 
-/* Teacher preparation: one decision at a time, with a clear next action. */
+/* Editor de atividades do professor: etapas, orientação e próximos comandos. */
 [hidden] { display: none !important; }
 .teacher-shell .button { border-radius: .7rem; min-height: 3rem; font-weight: 650; }
 .teacher-shell .page-heading { margin-bottom: 1.7rem; }
@@ -2097,7 +2129,7 @@ body {
   .teacher-editor-panel, .teacher-student-preview { padding: 1rem; }
 }
 
-/* Cadastro e primeiros passos: mesma identidade do login, uma ação principal. */
+/* Cadastro e boas-vindas: identidade do login e orientações para começar. */
 .registration-shell { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
 .registration-intro { justify-content: flex-start; }
 .auth-intro-title { font-size: clamp(2.25rem, 4vw, 4rem); font-weight: 750; line-height: 1.12; max-width: 12ch; margin: 2rem 0 0; }
@@ -2161,7 +2193,7 @@ body {
   .welcome-shell .brand-lockup strong { white-space: nowrap; }
 }
 
-/* Individual material preparation follows the existing Mais Acesso palette. */
+/* Preparação individual de materiais e apoios para uma atividade do aluno. */
 .individual-materials { margin-block: 1.5rem 2.5rem; }
 .learner-page-preview { display: grid; gap: 1rem; max-height: 70vh; overflow: auto; padding: .75rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); }
 .learner-page-preview .prepared-page { margin: 0; }
@@ -2193,6 +2225,7 @@ body {
 .activity-with-material[open] > summary { margin-bottom: 1rem; }
 .activity-with-material fieldset { min-width: 0; }
 
+/* Preparação simplificada de material: arquivo, apoios e formato para o estudante. */
 .simple-material-preparation { max-width: 60rem; margin: 0 auto 1.5rem; }
 .simple-material-preparation > header p { color: var(--muted); }
 .simple-student-context,.simple-material-file { display:flex; gap:1rem; align-items:center; padding:1.15rem 1.4rem; border:1px solid var(--border); border-radius:.8rem; background:var(--surface); }
@@ -2212,7 +2245,7 @@ body {
 .simple-saved-materials article { margin-top:1rem; }
 @media(max-width:600px){.simple-material-file,.simple-student-context{padding:1rem;flex-wrap:wrap}.simple-material-actions{flex-wrap:wrap}.simple-material-actions .button{width:100%}}
 
-/* Keep native controls beside their text despite the generic stacked form rules. */
+/* Mantém caixas de seleção junto aos rótulos nas opções de material e apoio. */
 .simple-material-preparation label.simple-choice,
 .simple-material-preparation label.simple-support-option { display:flex; align-items:flex-start; gap:.85rem; }
 .simple-material-preparation .simple-choice input,
@@ -2229,7 +2262,7 @@ body {
  .simple-student-context > button { justify-self:start; }
 }
 
-/* Material workbench: files, side-by-side reading, and one review inspector. */
+/* Bancada de materiais do professor: arquivos, comparação e painel de revisão. */
 .material-comparison-workspace { max-width:none; width:100%; container-type:inline-size; }
 .material-desk { display:grid; grid-template-columns:11rem minmax(0,1fr) 19rem; grid-template-areas:"files comparison controls"; align-items:start; gap:1rem; }
 .material-desk > * { min-width:0; }
@@ -2310,7 +2343,7 @@ body {
 .material-extra-tools > summary { font-weight:700; }
 .material-extra-tools[open] > summary { margin-bottom:1rem; }
 
-/* Keep the documents above the fold and avoid duplicate visual hierarchy. */
+/* Leitor e comparação de documentos: mantêm o material visível e legível. */
 .teacher-shell .material-page-heading { margin-bottom:.75rem; }
 .material-page-heading h1 { font-size:1.75rem; margin:0; }
 .material-page-heading p { font-size:.95rem; margin:.35rem 0 0; }
@@ -2331,7 +2364,7 @@ body {
 .material-controls-panel .activity-with-material[open] > p { margin-block:1rem; }
 @media(max-width:650px){.material-mission-workspace{grid-template-columns:minmax(0,1fr)}}
 
-/* Fictional interactive preview; production workspaces retain their own state. */
+/* Prévia interativa com dados fictícios; o espaço real mantém estado próprio. */
 .preview-scenario-toolbar { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 16px; padding: 1.1rem 1.3rem; margin-bottom: 1.8rem; }
 .preview-scenario-toolbar p { margin: .5rem 0; }
 .preview-persona { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin-top: .8rem; }
@@ -2360,7 +2393,7 @@ body {
  .preview-scenario-toolbar, .preview-material-item, .preview-editor > .editor-step { border-color: CanvasText; }
 }
 
-/* First classroom: one clear path without hiding the regular workspace. */
+/* Primeira turma e orientações do professor dentro do painel normal. */
 .onboarding-guide, .onboarding-student { margin-block: 1.3rem; }
 .onboarding-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin-top: 1.4rem; }
 .onboarding-grid li { border: 1px solid var(--border); border-radius: .8rem; padding: 1.25rem; min-width: 0; }
@@ -2372,7 +2405,7 @@ body {
 .invite-sharing input[readonly] { font-size: 1rem; }
 @media (max-width: 1050px) { .onboarding-grid { grid-template-columns: 1fr; } }
 
-/* Sidebar can contract to a real icon rail without remounting the workspace. */
+/* Navegação lateral do desktop: trilho recolhido, botão e rótulos dos ícones. */
 .navigation-hint { display: block; min-width: 0; }
 .workspace-topbar-start { display: flex; align-items: center; gap: .85rem; min-width: 0; flex: 1; }
 .workspace .topbar { flex-wrap: wrap; }
@@ -2417,7 +2450,7 @@ body {
  .sidebar .brand-lockup { max-width: 100%; flex-wrap: wrap; }
 }
 
-/* Reflow shared by real workspaces and the fictional preview. */
+/* Ajustes responsivos compartilhados pelas áreas reais e pela prévia fictícia. */
 .workspace { width: 100%; max-width: 120rem; margin-inline: auto; }
 .topbar, .topbar-actions { flex-wrap: wrap; }
 .workspace-topbar-start, .topbar-actions > *, .context-bar > * { min-width: 0; }
@@ -2439,7 +2472,7 @@ body {
   .preferences[open] .preferences-panel { max-width: calc(100vw - 32px); }
 }
 
-/* Keep usable writing space when nested cards meet narrow screens or 200% text. */
+/* Formulários e cartões em telas estreitas ou com texto ampliado. */
 .form-stack, .form-stack > *, fieldset, input, select, textarea { min-width: 0; }
 img, video, audio { max-width: 100%; }
 input[type="file"] { width: 100%; }
@@ -2462,7 +2495,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   .lesson-number { position: static; margin-bottom: .5rem; }
 }
 
-/* Document zoom scrolls inside its reader; the workspace itself must reflow. */
+/* Zoom de documentos: a rolagem fica no leitor e o restante da página reflui. */
 .comparison-page-control, .comparison-zoom { min-width: 0; flex-wrap: wrap; }
 .comparison-page-control select { max-width: 100%; min-width: 0; }
 .comparison-reader { min-width: 0; overscroll-behavior: contain; }
@@ -2473,7 +2506,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   .comparison-empty { min-height: min(18rem, 55svh); }
 }
 
-/* Respond to available content width, including a zoomed desktop sidebar. */
+/* Layouts que acompanham a largura disponível, inclusive com zoom no desktop. */
 .workspace { container-type: inline-size; }
 @container (max-width: 55rem) {
   .teacher-guide-grid, .two-column, .content-grid, .teacher-overview { grid-template-columns: minmax(0, 1fr); }
@@ -2485,7 +2518,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   .teacher-support-hub, .profile-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Popovers need reading room too: rem-based gutters grew with enlarged text. */
+/* Menus suspensos ganham margens para não serem cortados com fonte ampliada. */
 @media (max-width: 40rem) {
   .preferences[open] .preferences-panel {
     width: min(24rem, calc(100vw - 32px)); max-width: calc(100vw - 32px); padding: 12px;
@@ -2500,12 +2533,12 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   }
 }
 
-/* Account destinations remain separate, readable touch targets at every width. */
+/* Links da conta permanecem separados e fáceis de tocar em qualquer largura. */
 .account-panel { display: grid; gap: .5rem; }
 .account-panel > p { margin: 0; }
 .account-panel > a { display: flex; align-items: center; min-height: 44px; }
 
-/* Mobile navigation is a modal drawer; the workspace stays mounted behind it. */
+/* Menu móvel em painel modal; a página de trabalho continua montada ao fundo. */
 .mobile-workspace-brand { display: none; }
 .mobile-navigation {
   position: fixed; inset: 0 auto 0 0; margin: 0; width: min(24rem, 100vw);
@@ -2557,7 +2590,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   .mobile-navigation::backdrop { background: Canvas; opacity: .7; }
 }
 
-/* A dedicated row prevents the role label from shrinking into individual letters. */
+/* Faixa de contexto evita que o papel da pessoa quebre letra por letra no mobile. */
 .workspace-topbar-start { flex: 1 1 20rem; min-width: min(100%, 16rem); }
 .workspace-context { overflow-wrap: normal; word-break: normal; }
 @media (max-width: 64rem) {
@@ -2597,7 +2630,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   }
 }
 
-/* Keep support choices visible above the document and give the preview the full width. */
+/* Materiais e apoios: opções visíveis e prévia ocupando o espaço disponível. */
 .material-desk.material-desk-stacked {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: none;
@@ -2665,7 +2698,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   .preparation-progress-indicator { animation: none; }
 }
 
-/* The teacher works beside one document viewport, even on wide screens. */
+/* Leitor de materiais do professor e seu painel de referência. */
 .material-reference-desk {
   display: grid;
   grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.65fr);
@@ -2748,7 +2781,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
 .preview-preset:has(input:checked) { border-color: var(--primary); background: var(--sage); }
 .preview-preset .small { display: block; margin-block-start: .25rem; }
 
-/* Keep the student's preview focused and aligned with the workspace edge. */
+/* Prévia do aluno: retomada, outras atividades e cartões de equipe. */
 .student-workspace { margin-inline: 0; }
 .student-workspace .interactive-preview { max-width: 72rem; }
 .student-workspace .preview-scenario-toolbar {
@@ -2808,6 +2841,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   .preview-student-continue > .path-art { flex-basis: 13rem; }
 }
 
+/* Atividade real do aluno: primeiros passos, navegação e indicador da etapa atual. */
 .student-first-mission-help { margin-top: 1rem; }
 .student-first-mission-help .onboarding-guide { border: 0; padding-inline: 0; margin-bottom: 0; }
 .student-live-mission { margin-top: 1rem; }
@@ -2859,7 +2893,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   .preview-student-other .preview-activity-open-button { width: 100%; }
 }
 
-/* Use one recognizable disclosure-button pattern for optional actions. */
+/* Botões expansíveis de detalhes e ações opcionais nas áreas de aluno e professor. */
 .action-disclosure > summary {
   min-height: 3rem;
   padding: .7rem .9rem;
@@ -2963,6 +2997,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
     white-space: normal;
   }
 }
+/* Entregas do aluno: devolutiva, relato de barreira e confirmação de envio. */
 .submission-feedback-disclosure { margin-top: .5rem; }
 .submission-feedback-disclosure > summary {
   display: list-item;
@@ -2998,6 +3033,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
 .submission-confirmation:focus { outline: 3px solid var(--focus); outline-offset: 3px; }
 .submission-confirmation .actions { margin-top: .75rem; }
 
+/* Lista de turmas do aluno e menu da conta, com alvos adequados a toque. */
 .classroom-view-control {
   display: grid;
   grid-template-columns: auto minmax(9rem, 13rem);
@@ -3065,7 +3101,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   .submission-actions > .button { width: 100%; }
 }
 
-/* Gradebook Manager & Assessment area */
+/* Notas e avaliações do professor: períodos, composição e tabela de resultados. */
 .gradebook-disclosure {
   margin-top: 1.25rem;
   min-width: 0;
@@ -3100,7 +3136,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   border-color: var(--terracotta);
 }
 
-/* Compact creation card */
+/* Formulário compacto para criar avaliações e provas no período. */
 .grade-creation-card {
   background: var(--sage);
   border: 1px solid var(--border);
@@ -3182,7 +3218,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   background: var(--background);
 }
 
-/* Assessment cards list */
+/* Cartões das avaliações já cadastradas pelo professor. */
 .grade-periods-section {
   display: flex;
   flex-direction: column;
@@ -3266,7 +3302,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   min-width: 0;
 }
 
-/* Composition list */
+/* Composição do período: atividades incluídas e seus pesos na nota. */
 .grade-composition-section {
   display: flex;
   flex-direction: column;
@@ -3320,7 +3356,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   white-space: nowrap;
 }
 
-/* Add activity mini-form */
+/* Formulário curto para adicionar uma atividade à composição da avaliação. */
 .grade-add-box {
   background: var(--background);
   border: 1px solid var(--border);
@@ -3388,7 +3424,7 @@ input[type="file"]::file-selector-button { max-width: 100%; white-space: normal;
   max-width: 100%;
 }
 
-/* Gradebook active table */
+/* Tabela de resultados da turma no período selecionado. */
 .gradebook-active-panel {
   background: var(--surface);
   border: 2px solid var(--primary);

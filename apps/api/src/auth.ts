@@ -8,6 +8,8 @@ import { digest, budget } from './rate-limit.js';
 import { createPasswordResetEmailSender } from './password-reset-email.js';
 
 export function createAuth(db: PrismaClient, config: Config) {
+  // Better Auth persiste contas e sessões no PostgreSQL. A origem confiável
+  // vem da configuração do servidor, nunca de um valor enviado pelo navegador.
   const sendPasswordResetEmail = config.demo ? undefined : createPasswordResetEmailSender(config);
   return betterAuth({
     appName: 'Travessia', baseURL: config.baseURL, basePath: '/api/auth',

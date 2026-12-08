@@ -45,6 +45,8 @@ function editable(version: Version): Input {
   };
 }
 function restorePdfSelection(field: HTMLInputElement, file: File | null) {
+  // O navegador limpa o input de arquivo quando a etapa troca; restauramos a
+  // seleção pendente para o professor não precisar escolher o PDF novamente.
   const selection = new DataTransfer();
   if (file) selection.items.add(file);
   field.files = selection.files;
@@ -82,6 +84,8 @@ export function LiveEditor({
   const stageTitle = useRef<HTMLHeadingElement>(null);
   const invalidField = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(null);
   useEffect(() => {
+    // Ao mudar de etapa, o foco vai para o primeiro campo inválido ou para o
+    // título da nova etapa, mantendo o fluxo claro para teclado e leitor de tela.
     if (invalidField.current) { invalidField.current.focus(); invalidField.current.reportValidity(); invalidField.current = null; }
     else stageTitle.current?.focus();
   }, [stage]);

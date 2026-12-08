@@ -47,6 +47,8 @@ export function Workspace({
     openSettings();window.addEventListener("hashchange",openSettings);
     return()=>window.removeEventListener("hashchange",openSettings);
   },[mobile]);
+  // Esta preferência é apenas visual e fica neste navegador; ela não altera
+  // o papel ou as permissões da conta no servidor.
   useEffect(()=>{try{setCollapsed(localStorage.getItem('travessia:sidebar:v1')==='collapsed');}catch{}setReady(true);},[]);
   useEffect(()=>{if(ready)try{localStorage.setItem('travessia:sidebar:v1',collapsed?'collapsed':'expanded');}catch{}},[collapsed,ready]);
   const toggleLabel=mobile?'Abrir menu':collapsed?'Abrir menu':'Recolher menu';

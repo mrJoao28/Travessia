@@ -32,6 +32,8 @@ export async function proxyBackend(
     allowInternalHttp: process.env.API_INTERNAL_ALLOW_HTTP,
   },
 ) {
+  // O destino interno vem apenas da configuração do servidor; a URL recebida
+  // do navegador nunca pode escolher para onde o proxy encaminha a chamada.
   const materialMultipart = group === "v1" && /^(?:missions|activities)\/[^/]+\/material-sources\/multipart$/.test(path.join("/")) && request.method === "POST";
   const materialEvents = group === "v1" && /^(?:missions|activities)\/[^/]+\/material-events$/.test(path.join("/")) && request.method === "GET";
   const maxBodyBytes = group === "v1" && (/^(?:missions|activities)\/[^/]+\/material-sources$/.test(path.join("/")) || materialMultipart) && request.method === "POST" ? PDF_UPLOAD_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/material-adaptations\/[^/]+$/.test(path.join("/")) && request.method === "PATCH" ? PDF_EDIT_BODY_BYTES : group === "v1" && /^(?:missions|activities)\/[^/]+\/(?:strategy-plans(?:\/[^/]+)?|submissions)$/.test(path.join("/")) && ["POST", "PATCH"].includes(request.method) ? 2 * 1024 * 1024 : 64 * 1024;
@@ -103,6 +105,8 @@ export async function proxyBackend(
     );
   }
   if (!safeMethods.has(request.method)) {
+    // Para qualquer alteração, a origem precisa ser a do site. Isso bloqueia
+    // formulários externos tentando usar os cookies da sessão da pessoa.
     if (
       request.headers.get("origin") !== publicOrigin ||
       request.headers.get("sec-fetch-site") === "cross-site"
